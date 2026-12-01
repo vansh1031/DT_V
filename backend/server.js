@@ -867,6 +867,10 @@ app.post('/api/ingest/reading', requireIngestKey, (req, res) => {
 // touching the existing X-Ingest-Key endpoint above.
 const SENSORSIM_AUTH_USERNAME = process.env.SENSORSIM_AUTH_USERNAME || 'admin';
 const SENSORSIM_AUTH_PASSWORD = process.env.SENSORSIM_AUTH_PASSWORD || 'admin123';
+if (!process.env.SENSORSIM_AUTH_USERNAME || !process.env.SENSORSIM_AUTH_PASSWORD) {
+  console.warn(' WARNING: POST /ingest is using the default Basic-auth login (admin/admin123).');
+  console.warn(' Set SENSORSIM_AUTH_USERNAME and SENSORSIM_AUTH_PASSWORD before exposing this server.');
+}
 function requireSensorSimBasicAuth(req, res, next) {
   const header = req.headers['authorization'] || '';
   const [scheme, encoded] = header.split(' ');
@@ -1374,26 +1378,13 @@ app.get(['/assets/digital-twin-map.jpg', '/digital-twin-map.jpg'], (req, res, ne
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'public')));
 
+// Unknown /api routes return JSON instead of the HTML 404 page.
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// Error handler — must be registered after every route so it catches all of them.
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Server error' });
-});
-
-app.get('/api/debug-meshes', (req, res) => {
-  const fs = require('fs');
-  const path = require('path');
-  const files = ['robotic-arm.glb', 'industrial-milling-machine.glb'];
-  let out = {};
-  for(let f of files) {
-    try {
-      let data = fs.readFileSync(path.join(__dirname, '../frontend/public/assets/models', f));
-      let length = data.readUInt32LE(12);
-      let chunk = data.slice(20, 20 + length);
-      let json = JSON.parse(chunk.toString('utf-8'));
-      out[f] = json.nodes.filter(n => n.mesh !== undefined).map(n => n.name);
-    } catch(e) { out[f] = e.toString(); }
-  }
-  res.json(out);
 });
 
 const PORT = process.env.PORT || 3007;

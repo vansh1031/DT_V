@@ -289,7 +289,7 @@ let camTheta, camPhi, camDist;
   }
 
   const dracoLoader = new THREE.DRACOLoader();
-  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+  dracoLoader.setDecoderPath('vendor/draco/'); // bundled locally — no internet needed
   const gltfLoader = new THREE.GLTFLoader();
   gltfLoader.setDRACOLoader(dracoLoader);
 
@@ -555,7 +555,8 @@ let camTheta, camPhi, camDist;
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xC7CFDA, 0.85));
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xC7CFDA, 0.85);
+  scene.add(hemiLight);
   const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
   dirLight.position.set(6, 10, 4);
   scene.add(dirLight);
@@ -563,9 +564,27 @@ let camTheta, camPhi, camDist;
   fillLight.position.set(-6, 4, -4);
   scene.add(fillLight);
 
-  scene.add(new THREE.GridHelper(30,30,0xC7CFDA,0xE2E7EE));
+  let gridHelper = null;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(15,48), new THREE.MeshBasicMaterial({color:0xE9EDF3, transparent:true, opacity:0.6}));
   floor.rotation.x = -Math.PI/2; floor.position.y = -0.01; scene.add(floor);
+
+  // Scene colours come from config/app-config.js (scene3d.light / .dark)
+  // and are re-applied whenever the user switches theme.
+  function applySceneTheme(){
+    const c = Object.assign(
+      { background:'#F3F5F9', gridMajor:'#C7CFDA', gridMinor:'#E2E7EE', floor:'#E9EDF3', groundLight:'#C7CFDA' },
+      window.AppTheme ? window.AppTheme.scene3d() : {}
+    );
+    scene.background = new THREE.Color(c.background);
+    scene.fog.color = new THREE.Color(c.background);
+    hemiLight.groundColor = new THREE.Color(c.groundLight);
+    floor.material.color = new THREE.Color(c.floor);
+    if(gridHelper){ scene.remove(gridHelper); gridHelper.geometry.dispose(); gridHelper.material.dispose(); }
+    gridHelper = new THREE.GridHelper(30, 30, new THREE.Color(c.gridMajor), new THREE.Color(c.gridMinor));
+    scene.add(gridHelper);
+  }
+  applySceneTheme();
+  if(window.AppTheme) window.AppTheme.onChange((theme, change) => { if(!change) applySceneTheme(); });
 
   let camInteractionMode = 'rotate';
   let is2D = false;
@@ -2564,7 +2583,7 @@ let camTheta, camPhi, camDist;
         + '</div>';
       html += '<h3>Top 5 assets by energy</h3>';
       html += top5.length ? '<table><thead><tr><th>Asset</th><th>Type</th><th>Energy</th></tr></thead><tbody>'
-        + top5.map(t=>'<tr><td>'+escapeHtml(t.name)+'</td><td>'+escapeHtml(t.type)+'</td><td class="mono">'+t.energyKw+' kW</td></tr>').join('')
+        + top5.map(t=>'<tr><td>'+escapeHtml(t.name)+'</td><td>'+escapeHtml(t.type)+'</td><td class="mono">'+Number(t.energyKw).toFixed(1)+' kW</td></tr>').join('')
         + '</tbody></table>' : '<div class="sm-empty">No assets placed yet.</div>';
       html += '<h3>OEE trend (7 days)</h3>';
       html += '<table><thead><tr><th>Date</th><th>OEE</th></tr></thead><tbody>'
@@ -2837,8 +2856,7 @@ async function initDashboardData() {
 
     // Charts
     if (!window.Chart) return;
-    Chart.defaults.font.family = "'Inter', sans-serif";
-    Chart.defaults.color = '#8792A0';
+    applyChartTheme();
 
     const tempRes = await apiJson('/analytics/temperature').catch(() => null);
     if(tempRes && document.getElementById('chartTemp')) {
@@ -2890,7 +2908,7 @@ async function initDashboardData() {
     if(document.getElementById('chartStatus')) {
       new Chart(document.getElementById('chartStatus'), {
         type: 'doughnut',
-        data: { labels: ['Online', 'Offline'], datasets: [{ data: [assets.online, assets.total - assets.online], backgroundColor: ['#1E9E5A', '#E7EAED'] }] },
+        data: { labels: ['Online', 'Offline'], datasets: [{ data: [assets.online, assets.total - assets.online], backgroundColor: ['#1E9E5A', (window.AppTheme && AppTheme.cssVar('--surface-3')) || '#E7EAED'] }] },
         options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
       });
     }
@@ -3080,9 +3098,9 @@ function switchHierarchyLevel(level, updateHash = true) {
 // PLANT DEFINITIONS & ENTERPRISE FLEET DATA
 // ============================================================================
 const countryConfig = {
-  india: { key: 'india', name: 'India', flag: '🇮🇳', lat: 20.5937, lng: 78.9629, plants: ['alpha', 'beta', 'gamma', 'delta'], mapUrl: 'https://simplemaps.com/static/svg/country/in/admin1/in.svg' },
-  germany: { key: 'germany', name: 'Germany', flag: '🇩🇪', lat: 51.1657, lng: 10.4515, plants: ['omega'], mapUrl: 'https://simplemaps.com/static/svg/country/de/admin1/de.svg' },
-  usa: { key: 'usa', name: 'USA', flag: '🇺🇸', lat: 37.0902, lng: -95.7129, plants: ['sigma'], mapUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/32/Blank_US_Map_%28states_only%29.svg' }
+  india: { key: 'india', name: 'India', flag: '🇮🇳', lat: 20.5937, lng: 78.9629, plants: ['alpha', 'beta', 'gamma', 'delta'], mapUrl: 'assets/maps/india.svg' },
+  germany: { key: 'germany', name: 'Germany', flag: '🇩🇪', lat: 51.1657, lng: 10.4515, plants: ['omega'], mapUrl: 'assets/maps/germany.svg' },
+  usa: { key: 'usa', name: 'USA', flag: '🇺🇸', lat: 37.0902, lng: -95.7129, plants: ['sigma'], mapUrl: 'assets/maps/usa.svg' }
 };
 
 const plantConfig = {
@@ -3317,8 +3335,124 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================================
+// LEVEL 1 — 3D GLOBE (globe.gl)
+// Textures, colours, arcs/rings and backgrounds are read from
+// config/app-config.js via window.AppTheme, so the globe follows light/dark
+// mode and works offline (all assets are served from assets/globe/).
+// ============================================================================
 let myGlobe = null;
 let isGlobeInitialized = false;
+
+const GLOBE_FALLBACK = {
+  autoRotate: true,
+  autoRotateSpeed: 0.5,
+  texture: 'assets/globe/earth-blue-marble.jpg',
+  bumpMap: 'assets/globe/earth-topology.png',
+  atmosphere: '#7CC4FF',
+  arcColor: ['rgba(0,91,161,0.9)', 'rgba(13,148,136,0.9)'],
+  ringColor: '0, 91, 161',
+  hqCountry: 'india',
+};
+
+function globeSettings() {
+  const fromConfig = window.AppTheme ? window.AppTheme.globe() : {};
+  return Object.assign({}, GLOBE_FALLBACK, fromConfig);
+}
+
+function buildGlobePin(country) {
+  const pin = document.createElement('div');
+  pin.className = 'globe-pin';
+  const label = document.createElement('div');
+  label.className = 'globe-pin__label';
+  const flag = document.createElement('span');
+  flag.textContent = country.flag;
+  const name = document.createElement('span');
+  name.textContent = country.name;
+  label.append(flag, name);
+  const dot = document.createElement('div');
+  dot.className = 'globe-pin__dot';
+  pin.append(label, dot);
+  pin.addEventListener('click', (e) => { e.stopPropagation(); openRegionView(country.key); });
+  return pin;
+}
+
+/** Arcs from the HQ country to every other hub ("data links"). */
+function globeArcs(cfg) {
+  const hq = countryConfig[cfg.hqCountry];
+  if (!cfg.showArcs || !hq) return [];
+  return Object.values(countryConfig)
+    .filter((c) => c.key !== hq.key)
+    .map((c) => ({ startLat: hq.lat, startLng: hq.lng, endLat: c.lat, endLng: c.lng }));
+}
+
+/** Applies everything that depends on the active theme. Safe to call repeatedly. */
+function applyGlobeTheme() {
+  if (!myGlobe) return;
+  const cfg = globeSettings();
+  myGlobe
+    .globeImageUrl(cfg.texture)
+    .bumpImageUrl(cfg.bumpMap)
+    .atmosphereColor(cfg.atmosphere)
+    .atmosphereAltitude(0.18)
+    .arcsData(globeArcs(cfg))
+    .arcColor(() => cfg.arcColor)
+    .ringsData(cfg.showRings ? Object.values(countryConfig) : [])
+    .ringColor(() => (t) => `rgba(${cfg.ringColor}, ${Math.max(0, 1 - t)})`);
+  const controls = myGlobe.controls();
+  controls.autoRotate = cfg.autoRotate !== false;
+  controls.autoRotateSpeed = Number(cfg.autoRotateSpeed) || 0.5;
+  applyGlobeBackground();
+}
+
+function applyGlobeBackground() {
+  const stage = document.getElementById('globeStage');
+  if (!stage) return;
+  const active = window.AppTheme ? window.AppTheme.getBackground() : 'daylight';
+  [...stage.classList].filter((c) => c.startsWith('globe-bg--')).forEach((c) => stage.classList.remove(c));
+  stage.classList.add('globe-bg--' + active);
+  document.querySelectorAll('#globeBgPickerMenu .globe-bg-option').forEach((opt) => {
+    const on = opt.dataset.bg === active;
+    opt.classList.toggle('active', on);
+    opt.setAttribute('aria-checked', String(on));
+  });
+}
+
+function initGlobeBackgroundPicker() {
+  const picker = document.getElementById('globeBgPicker');
+  const btn = document.getElementById('globeBgPickerBtn');
+  const menu = document.getElementById('globeBgPickerMenu');
+  const options = (window.AppTheme && window.AppTheme.config.backgrounds) || [];
+  if (!picker || !btn || !menu) return;
+  if (!options.length) { picker.style.display = 'none'; return; }
+
+  options.forEach(({ id, label }) => {
+    const opt = document.createElement('button');
+    opt.type = 'button';
+    opt.className = 'globe-bg-option';
+    opt.dataset.bg = id;
+    opt.setAttribute('role', 'menuitemradio');
+    const swatch = document.createElement('span');
+    swatch.className = 'globe-bg-option__swatch globe-stage globe-bg--' + id;
+    const text = document.createElement('span');
+    text.textContent = label;
+    opt.append(swatch, text);
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.AppTheme.setBackground(id);
+      picker.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+    menu.appendChild(opt);
+  });
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = picker.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', () => picker.classList.remove('open'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') picker.classList.remove('open'); });
+}
 
 function init3DGlobe() {
   if (isGlobeInitialized) return;
@@ -3326,32 +3460,36 @@ function init3DGlobe() {
   const pinsOverlay = document.getElementById('globePinsOverlay');
   if (!container || typeof Globe === 'undefined') return;
 
-  if (pinsOverlay) pinsOverlay.style.display = 'none'; // Globe.gl handles html elements natively
+  if (pinsOverlay) pinsOverlay.style.display = 'none'; // globe.gl renders the HTML pins itself
 
   myGlobe = Globe()(container)
-    .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
-    .bumpImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-topology.png')
     .backgroundColor('rgba(0,0,0,0)')
+    .width(container.clientWidth)
+    .height(container.clientHeight)
     .htmlElementsData(Object.values(countryConfig))
     .htmlLat('lat')
     .htmlLng('lng')
-    .htmlElement(c => {
-      const pin = document.createElement('div');
-      pin.style.transform = 'translate(-50%, -100%)';
-      pin.style.cursor = 'pointer';
-      pin.innerHTML = `
-        <div style="background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; color: #fff; font-family: sans-serif; font-size: 14px; pointer-events: auto;">
-          <span>${c.flag}</span><span style="font-weight: bold;">${c.name}</span>
-        </div>
-        <div style="width: 14px; height: 14px; background: #0891B2; border-radius: 50%; border: 2px solid #FFF; margin: 4px auto 0; pointer-events: auto;"></div>
-      `;
-      pin.onclick = (e) => { e.stopPropagation(); openRegionView(c.key); };
-      return pin;
-    });
+    .htmlElement(buildGlobePin)
+    .arcStroke(0.6)
+    .arcDashLength(0.4)
+    .arcDashGap(0.2)
+    .arcDashAnimateTime(2600)
+    .arcAltitudeAutoScale(0.45)
+    .ringLat('lat')
+    .ringLng('lng')
+    .ringMaxRadius(4)
+    .ringPropagationSpeed(1.6)
+    .ringRepeatPeriod(1400);
 
   myGlobe.pointOfView({ lat: 20, lng: 78, altitude: 2.5 });
-  myGlobe.controls().autoRotate = true;
-  myGlobe.controls().autoRotateSpeed = 0.5;
+  initGlobeBackgroundPicker();
+  applyGlobeTheme();
+  if (window.AppTheme) window.AppTheme.onChange(applyGlobeTheme);
+
+  // Keep the canvas matched to its container (window resize, side panels).
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(resizeGlobeCanvas).observe(container);
+  }
 
   // Quick bar clicks
   document.querySelectorAll('#globeQuickBar .gqb-btn').forEach(btn => {
@@ -3371,14 +3509,20 @@ function init3DGlobe() {
 function render3DGlobe() {}
 function startGlobeLoop() {
   if (!isGlobeInitialized && typeof Globe !== 'undefined') init3DGlobe();
+  else if (myGlobe) { myGlobe.resumeAnimation(); resizeGlobeCanvas(); }
 }
-function pauseGlobeLoop() {}
+/** Stops rendering while the globe is hidden (saves GPU/battery). */
+function pauseGlobeLoop() {
+  if (myGlobe) myGlobe.pauseAnimation();
+}
 function focusPlantOnGlobe() {}
 // Existing placeholder (now repurposed)
 function updateGlobeCard() {}
 
 function resizeGlobeCanvas() {
-  // Container resizes natively with Google Maps API; no explicit canvas resize needed.
+  const container = document.getElementById('globeCanvasContainer');
+  if (!myGlobe || !container || !container.clientWidth) return;
+  myGlobe.width(container.clientWidth).height(container.clientHeight);
 }
 window.addEventListener('resize', resizeGlobeCanvas);
 
@@ -3501,3 +3645,39 @@ if (window.location.hash === '#plant' || window.location.hash === '#showroom') {
 }
 
 })(); // end main IIFE
+
+/** '#RRGGBB' → 'rgba(r,g,b,a)'; returns the input unchanged if it isn't a 6-digit hex. */
+function hexToRgba(hex, alpha) {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex).trim());
+  if (!m) return hex;
+  return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+}
+
+// ============================================================================
+// Chart.js theming — fonts and axis/grid colours follow the active theme.
+// ============================================================================
+function applyChartTheme() {
+  if (!window.Chart || !window.AppTheme) return;
+  const css = window.AppTheme.cssVar;
+  Chart.defaults.font.family = css('--font-body') || "'Inter', sans-serif";
+  Chart.defaults.color = css('--text-muted') || '#8792A0';
+  const gridColor = css('--panel-border') || 'rgba(0,0,0,0.1)';
+  const accent = css('--cyan') || '#005BA1';
+  // Datasets without their own colours use the theme accent (lines, bars).
+  Chart.defaults.borderColor = accent;
+  Chart.defaults.backgroundColor = hexToRgba(accent, 0.35);
+  Chart.defaults.scale.grid.color = gridColor;
+  Chart.defaults.scale.border.color = gridColor;
+  Object.values(Chart.instances || {}).forEach((chart) => {
+    Object.values(chart.options.scales || {}).forEach((scale) => {
+      if (scale.ticks) scale.ticks.color = Chart.defaults.color;
+      if (scale.grid) scale.grid.color = gridColor;
+    });
+    if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+      chart.options.plugins.legend.labels.color = Chart.defaults.color;
+    }
+    chart.update('none');
+  });
+}
+applyChartTheme();
+if (window.AppTheme) window.AppTheme.onChange((theme, change) => { if (!change) applyChartTheme(); });

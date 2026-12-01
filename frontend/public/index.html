@@ -4,10 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YASH TwinOps — Digital Twin Platform</title>
-<link rel="stylesheet" href="style.css?v=53">
-<link rel="stylesheet" href="globe.css?v=53">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://unpkg.com/globe.gl"></script>
+<!-- Everything below is served locally so the app works without internet. -->
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="globe.css?v=62">
+<!-- UI config first, then the theme runtime (applies theme before first paint). -->
+<script src="config/app-config.js?v=62"></script>
+<script src="js/theme.js?v=62"></script>
+<script src="vendor/chart.js/chart.umd.min.js"></script>
+<script src="vendor/globe.gl/globe.gl.min.js"></script>
 </head>
 <body>
 
@@ -166,6 +171,14 @@
         <div id="globeCanvasContainer" class="globe-canvas-wrap"></div>
         <!-- 2D Overlay layer for country pin labels -->
         <div id="globePinsOverlay" class="globe-pins-overlay"></div>
+        <!-- Background picker (options come from config/app-config.js) -->
+        <div class="globe-bg-picker" id="globeBgPicker">
+          <button class="globe-bg-picker__btn" id="globeBgPickerBtn" type="button" title="Change background" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span>Background</span>
+          </button>
+          <div class="globe-bg-picker__menu" id="globeBgPickerMenu" role="menu"></div>
+        </div>
         <!-- Bottom Quick Country Selector Bar -->
         <div class="globe-quick-bar" id="globeQuickBar">
           <button class="gqb-btn active" data-country="india" type="button">🇮🇳 India</button>
@@ -496,7 +509,7 @@
                 </select>
               </div>
               <button id="dsSaveBtn" class="primary-btn" style="width:100%; margin-top:6px; padding:6px; font-size:11px;">Save Changes</button>
-              <button id="dsHistoryBtn" style="width:100%; padding:6px; font-size:11px; background:white; border:1px solid var(--panel-border); border-radius:6px; cursor:pointer;">View History</button>
+              <button id="dsHistoryBtn" style="width:100%; padding:6px; font-size:11px; background:var(--surface); color:var(--text); border:1px solid var(--panel-border); border-radius:6px; cursor:pointer;">View History</button>
             </div>
           </div>
         </div>
@@ -604,9 +617,9 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/DRACOLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/GLTFLoader.js"></script>
-<script src="script.js?v=54"></script>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/DRACOLoader.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="script.js?v=62"></script>
 </body>
 </html>
