@@ -80,6 +80,7 @@
     if (persist !== false) writeStore(STORAGE_THEME, theme);
     applyTheme(theme);
     updateToggle();
+    applyLogos();
     listeners.forEach((fn) => {
       try { fn(theme); } catch (e) { console.error('[theme] listener failed', e); }
     });
@@ -141,8 +142,22 @@
     updateToggle();
   }
 
+  function applyLogos() {
+    const brand = config.brand || {};
+    const light = brand.logo;
+    const dark = brand.logoDark || light;
+    document.querySelectorAll('.app-splash__logo--light').forEach((img) => { if (light) img.src = light; });
+    document.querySelectorAll('.app-splash__logo--dark').forEach((img) => { if (dark) img.src = dark; });
+    const header = document.querySelector('#header .brand-logo');
+    if (header) {
+      const src = brand.useDarkLogoInHeader && current === 'dark' ? dark : light;
+      if (src && header.getAttribute('src') !== src) header.src = src;
+    }
+  }
+
   function applyBrand() {
     const brand = config.brand || {};
+    applyLogos();
     if (brand.pageTitle) document.title = brand.pageTitle;
     const box = document.getElementById('brandText');
     if (!box) return;

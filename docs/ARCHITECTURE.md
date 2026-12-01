@@ -41,7 +41,7 @@ flowchart LR
 
 | Level | Screen | What you see | Main code |
 |---|---|---|---|
-| 1 | **Global view** | 3D globe, country pins, data-link arcs, background picker | `script.js` → `init3DGlobe()` |
+| 1 | **Global view** | 3D globe, country pins, plant markers, data-link arcs, Tour, background picker | `script.js` → `init3DGlobe()` |
 | 1.5 | **Regional view** | Country outline map, plant list, KPI strip | `openRegionView()`, `renderRegionView()` |
 | 2 | **Plant showroom** | Drag-and-drop 3D factory, live sensor colours, side dashboard | the main IIFE at the top of `script.js` |
 | — | Dashboard tabs | Assets, Sensors, Alerts, Analytics, Reports, Users, Roles, Data Sources (left nav rail) | `script.js` (dashboard section) |
@@ -56,6 +56,9 @@ backend/
   server.js        Express app: REST API, simulators, static file serving
   db.js            SQLite schema, migrations and seed data (node:sqlite)
   auth.js          Password hashing, sessions, requireAuth / requireAdmin
+  routes/          New API routes (health.js); grow here, not in server.js
+  middleware/      Express middleware (login-rate-limit.js)
+  test/            Automated API tests — run `npm test`
   data/            showroom.db (created on first run, git-ignored)
   uploads/custom/  Legacy user-uploaded .glb files
 frontend/
@@ -95,7 +98,11 @@ tools/             One-off helper scripts (not used at runtime)
 * **Simulators** (timers in `server.js`): part and node sensor random-walks,
   OEE roll-up every minute, history trimmed to 14 days every hour. Real
   devices replace simulated values by pushing to the ingest endpoints.
-* **Auth**: scrypt-hashed passwords, random 32-byte bearer tokens stored in
+* **Health**: `GET /api/health` (status, version, uptime, DB check).
+* **Tests**: `npm test` starts the server on a free port with a temporary
+  database (`DB_PATH`) and runs `backend/test/*.test.js` with `node:test`.
+* **Auth**: failed sign-ins are rate-limited per IP + username
+  (`middleware/login-rate-limit.js`). Passwords are scrypt-hashed, random 32-byte bearer tokens stored in
   `sessions` (7-day expiry). Roles: `admin`, `user`; anonymous = read-only.
 
 ## 5. Frontend

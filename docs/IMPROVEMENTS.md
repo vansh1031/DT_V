@@ -9,28 +9,31 @@
 * ✅ Animated data-link arcs and pulsing rings on the globe.
 * ✅ Fonts, colours and branding moved to one config file.
 * ⏭ Day/night terminator on the globe (real sun position, live time).
-* ⏭ Plant-level pins on the globe (not just countries), coloured by status.
-* ⏭ A "kiosk / control-room" mode: full screen, auto-tour between plants.
+* ✅ Plant-level markers on the globe, coloured by status, with hover KPIs.
+* ✅ Control-room "Tour" mode that flies between countries.
+* ⏭ Full-screen kiosk toggle and per-plant tour stops.
 * ⏭ Hand-made country maps with official borders (see note in CHANGES.md).
 
 ## Reliability & offline
 * ✅ Every library, font, texture and map is served locally.
 * ⏭ Service worker so the page also opens when the server is briefly unreachable.
-* ⏭ Health endpoint (`/api/health`) for monitoring.
+* ✅ Health endpoint (`/api/health`) for monitoring.
 
 ## Code quality
 * ✅ Debug route and leftover files removed; error handler fixed.
+* ✅ Startup splash screen; heavy libraries no longer block first paint.
 * ⏭ Split `script.js` (≈170 KB) into modules: `globe.js`, `scene.js`,
   `dashboard.js`, `api.js`.
 * ⏭ Split `server.js` into `backend/routes/*`.
-* ⏭ Add ESLint + Prettier and a `npm test` with a few API smoke tests.
+* ✅ `npm test` with API smoke tests (node:test, no dependencies).
+* ⏭ Add ESLint + Prettier.
 * ⏭ Move plant/country data (`countryConfig`, `plantConfig` in `script.js`)
   into the database, so admins can add sites without code changes.
 
 ## Security
 * ✅ Startup warning when default ingest credentials are used.
 * ⏭ Force a password change for the default `admin` account.
-* ⏭ Rate-limit `/api/auth/login`.
+* ✅ Rate-limit `/api/auth/login`.
 * ⏭ Use `httpOnly` cookies instead of bearer tokens in `localStorage`.
 * ⏭ HTTPS + single sign-on (Azure AD / Okta) for production.
 

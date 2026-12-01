@@ -3132,9 +3132,34 @@ function selectPlantAndEnter(plantKey) {
   switchHierarchyLevel('plant');
 }
 
+/** First number in a string like '52.3 Mt' or '88.5%' (NaN if none). */
+function leadingNumber(text) {
+  const m = /-?\d+(\.\d+)?/.exec(String(text == null ? '' : text));
+  return m ? parseFloat(m[0]) : NaN;
+}
+
+/** Fills the regional footer strip from the selected country's plants. */
+function renderRegionFooter(countryKey) {
+  const c = countryConfig[countryKey];
+  if (!c) return;
+  const plants = c.plants.map((k) => plantConfig[k]).filter(Boolean);
+  const nums = (field) => plants.map((p) => leadingNumber(p[field])).filter((n) => !Number.isNaN(n));
+  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+  const avg = (arr) => (arr.length ? sum(arr) / arr.length : NaN);
+  const fmt = (n, unit) => (Number.isNaN(n) ? '—' : n.toFixed(1) + unit);
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('rvFootTitle', `${c.name} Overview`);
+  set('rvFootSub', `${plants.length} Plant${plants.length === 1 ? '' : 's'} · 1 Country`);
+  set('rvFootProd', fmt(sum(nums('production')), ' Mt'));
+  set('rvFootOee', fmt(avg(nums('oee')), '%'));
+  set('rvFootSec', fmt(avg(nums('sec')), ' kWh/t'));
+  set('rvFootTsr', fmt(avg(nums('tsr')), '%'));
+}
+
 function openRegionView(countryKey) {
   currentActiveCountry = countryKey || 'india';
   renderRegionView(currentActiveCountry);
+  renderRegionFooter(currentActiveCountry);
   switchHierarchyLevel('region');
   renderKpiGraph(currentActiveCountry);
 }
@@ -3397,7 +3422,9 @@ function applyGlobeTheme() {
     .arcsData(globeArcs(cfg))
     .arcColor(() => cfg.arcColor)
     .ringsData(cfg.showRings ? Object.values(countryConfig) : [])
-    .ringColor(() => (t) => `rgba(${cfg.ringColor}, ${Math.max(0, 1 - t)})`);
+    .ringColor(() => (t) => `rgba(${cfg.ringColor}, ${Math.max(0, 1 - t)})`)
+    .pointsData(cfg.showPlants === false ? [] : Object.values(plantConfig))
+    .pointColor(plantStatusColor);
   const controls = myGlobe.controls();
   controls.autoRotate = cfg.autoRotate !== false;
   controls.autoRotateSpeed = Number(cfg.autoRotateSpeed) || 0.5;
@@ -3454,6 +3481,108 @@ function initGlobeBackgroundPicker() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') picker.classList.remove('open'); });
 }
 
+/** Status → colour for plant markers (follows the active theme). */
+function plantStatusColor(plant) {
+  const css = window.AppTheme ? window.AppTheme.cssVar : () => '';
+  if (plant.statusClass === 'ok') return css('--emerald') || '#1E9E5A';
+  if (plant.statusClass === 'warn') return css('--amber') || '#F0A020';
+  return css('--rose') || '#E23827';
+}
+
+function escapeGlobeText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
+/** Hover card for a plant marker. */
+function plantTooltip(plant) {
+  return '<div class="globe-plant-tip">'
+    + '<div class="globe-plant-tip__name">' + escapeGlobeText(plant.flag + ' ' + plant.name) + '</div>'
+    + '<div class="globe-plant-tip__status"><span class="globe-plant-tip__dot" style="background:' + plantStatusColor(plant) + '"></span>'
+    + escapeGlobeText(plant.status) + '</div>'
+    + '<div class="globe-plant-tip__grid">'
+    + '<span>OEE</span><b>' + escapeGlobeText(plant.oee) + '</b>'
+    + '<span>Power</span><b>' + escapeGlobeText(plant.power) + '</b>'
+    + '<span>Assets</span><b>' + escapeGlobeText(plant.assets) + '</b>'
+    + '</div><div class="globe-plant-tip__hint">Click to open</div></div>';
+}
+
+function countryOfPlant(plantKey) {
+  return Object.values(countryConfig).find((c) => c.plants.includes(plantKey));
+}
+
+/** Clicking a plant marker opens its country view with the plant's panel. */
+function openPlantFromGlobe(plant) {
+  stopGlobeTour();
+  const country = countryOfPlant(plant.key);
+  if (!country) return;
+  openRegionView(country.key);
+  openPlantSidebar(plant.key);
+}
+
+// ---- Guided tour ("control-room mode"): fly between countries ------------
+let globeTourTimer = null;
+let globeTourIndex = 0;
+
+function globeTourSettings() {
+  return Object.assign({ enabled: true, intervalMs: 6000, autoStart: false }, globeSettings().tour || {});
+}
+
+function setQuickBarActive(countryKey) {
+  document.querySelectorAll('#globeQuickBar .gqb-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.country === countryKey);
+  });
+}
+
+function globeTourStep() {
+  const keys = Object.keys(countryConfig);
+  if (!myGlobe || !keys.length) return;
+  const c = countryConfig[keys[globeTourIndex % keys.length]];
+  globeTourIndex += 1;
+  setQuickBarActive(c.key);
+  myGlobe.pointOfView({ lat: c.lat, lng: c.lng, altitude: 1.6 }, 2200);
+}
+
+function updateTourButton() {
+  const btn = document.getElementById('globeTourBtn');
+  if (!btn) return;
+  const on = globeTourTimer !== null;
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.querySelector('span').textContent = on ? 'Stop tour' : 'Tour';
+}
+
+function startGlobeTour() {
+  if (globeTourTimer !== null || !myGlobe) return;
+  myGlobe.controls().autoRotate = false;
+  globeTourStep();
+  globeTourTimer = setInterval(globeTourStep, Math.max(2500, Number(globeTourSettings().intervalMs) || 6000));
+  updateTourButton();
+}
+
+function stopGlobeTour() {
+  if (globeTourTimer === null) return;
+  clearInterval(globeTourTimer);
+  globeTourTimer = null;
+  if (myGlobe) myGlobe.controls().autoRotate = globeSettings().autoRotate !== false;
+  updateTourButton();
+}
+
+function initGlobeTour() {
+  const btn = document.getElementById('globeTourBtn');
+  const cfg = globeTourSettings();
+  if (!btn) return;
+  if (!cfg.enabled) { btn.style.display = 'none'; return; }
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (globeTourTimer === null) startGlobeTour(); else stopGlobeTour();
+  });
+  // Any manual drag/zoom hands control back to the user.
+  myGlobe.controls().addEventListener('start', stopGlobeTour);
+  if (cfg.autoStart) startGlobeTour();
+}
+
 function init3DGlobe() {
   if (isGlobeInitialized) return;
   const container = document.getElementById('globeCanvasContainer');
@@ -3480,10 +3609,18 @@ function init3DGlobe() {
     .ringMaxRadius(4)
     .ringPropagationSpeed(1.6)
     .ringRepeatPeriod(1400)
+    .pointLat('lat')
+    .pointLng('lng')
+    .pointAltitude(0.035)
+    .pointRadius(0.5)
+    .pointResolution(16)
+    .pointLabel(plantTooltip)
+    .onPointClick(openPlantFromGlobe)
     .onGlobeReady(() => window.dispatchEvent(new Event('app:globe-ready')));
 
   myGlobe.pointOfView({ lat: 20, lng: 78, altitude: 2.5 });
   initGlobeBackgroundPicker();
+  initGlobeTour();
   applyGlobeTheme();
   if (window.AppTheme) window.AppTheme.onChange(applyGlobeTheme);
 
@@ -3497,6 +3634,7 @@ function init3DGlobe() {
     btn.addEventListener('click', () => {
       const ck = btn.dataset.country;
       if (!ck || !countryConfig[ck] || !myGlobe) return;
+      stopGlobeTour();
       document.querySelectorAll('#globeQuickBar .gqb-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const c = countryConfig[ck];
@@ -3514,6 +3652,7 @@ function startGlobeLoop() {
 }
 /** Stops rendering while the globe is hidden (saves GPU/battery). */
 function pauseGlobeLoop() {
+  stopGlobeTour();
   if (myGlobe) myGlobe.pauseAnimation();
 }
 function focusPlantOnGlobe() {}

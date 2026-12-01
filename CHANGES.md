@@ -2,6 +2,33 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 3
+
+### Splash: dark-theme logo, no white card
+* **What:** In dark mode the splash shows a dark-theme version of the logo (`assets/yash-logo-dark.svg`): brighter blue, white tagline, red kept.
+  Light mode still shows the original logo. The header logo is unchanged.
+* **Settings:** `brand.logo`, `brand.logoDark`, `brand.useDarkLogoInHeader` in `config/app-config.js`.
+
+### Stars always fresh
+* The starfield image link now has a version tag, so browsers can't keep showing the old cached image.
+
+### Plant markers on the globe
+* **What:** Every plant is a small marker, coloured by status (green = operational, amber = maintenance).
+  Hover → name, status, OEE, power, assets. Click → opens that country with the plant's panel.
+* **See it:** Zoom into India on the globe and hover a marker.
+* **Settings:** `globe.showPlants`.
+
+### Tour (control-room mode)
+* **What:** The **Tour** button (next to *Background*) flies the globe from country to country.
+  Click again, or drag the globe, to stop.
+* **Settings:** `globe.tour` (`enabled`, `intervalMs`, `autoStart`). Set `autoStart: true` for a wall screen.
+
+### Backend
+* `GET /api/health` → status, version, uptime and database check (for monitoring).
+* Sign-in protection: after 10 wrong passwords for the same user from the same computer, sign-in is blocked for 15 minutes (HTTP 429).
+* `npm test`: 8 automated API checks (auth, permissions, rate limit, ingest, 404s, offline rule). No extra installs needed.
+* `DB_PATH` environment variable to choose where the database file lives.
+
 ## Round 2
 
 ### Startup splash screen

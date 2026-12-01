@@ -16,6 +16,8 @@ Two places, two audiences:
 | `brand.name` | `'YASH TwinOps'` | Header title |
 | `brand.tagline` | `'Digital Twin Platform'` | Header subtitle |
 | `brand.pageTitle` | `'YASH TwinOps — …'` | Browser tab title |
+| `brand.logo` / `brand.logoDark` | `'assets/yash-logo.svg'` | Logo files; `logoDark` is used on the dark splash |
+| `brand.useDarkLogoInHeader` | `false` | Also use `logoDark` in the header in dark mode |
 | `splash.enabled` | `true` | Show the logo splash on startup |
 | `splash.minDurationMs` / `maxWaitMs` | `1200` / `8000` | Shortest / longest time the splash stays |
 | `theme.default` | `'dark'` / `'light'` / `'system'` | Theme for first-time visitors |
@@ -27,6 +29,8 @@ Two places, two audiences:
 | `globe.autoRotate` / `autoRotateSpeed` | `true` / `0.5` | Globe spin |
 | `globe.showArcs` / `showRings` | `true` | Data-link arcs / pulsing rings |
 | `globe.hqCountry` | `'india'` | Where arcs start |
+| `globe.showPlants` | `true` | Status-coloured plant markers (hover = KPIs, click = open) |
+| `globe.tour.enabled` / `intervalMs` / `autoStart` | `true` / `6000` / `false` | Tour button; time per country; start automatically |
 | `globe.light.*` / `globe.dark.*` | `texture`, `bumpMap`, `atmosphere`, `arcColor`, `ringColor`, `background` | Per-theme globe look |
 | `backgrounds` | `[{ id, label }]` | Options in the globe's Background picker |
 | `scene3d.light.*` / `scene3d.dark.*` | `background`, `gridMajor`, `gridMinor`, `floor`, `groundLight` | Factory 3D scene colours |
@@ -69,6 +73,8 @@ Copy `backend/.env.example` to `backend/.env`, fill it in, and start with
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `3007` | HTTP port |
+| `DB_PATH` | `backend/data/showroom.db` | SQLite database file |
+| `LOGIN_MAX_FAILURES` / `LOGIN_WINDOW_MS` | `10` / `900000` (15 min) | Failed sign-ins allowed per user + IP before a temporary block |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / `admin123` | First admin account (only used when the DB has no admin) |
 | `SENSOR_INGEST_KEY` | random per run | `X-Ingest-Key` for `POST /api/ingest/reading` |
 | `SENSORSIM_AUTH_USERNAME` / `SENSORSIM_AUTH_PASSWORD` | `admin` / `admin123` | Basic auth for `POST /ingest` |

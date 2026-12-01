@@ -6,19 +6,20 @@
 <title>YASH TwinOps — Digital Twin Platform</title>
 <!-- Everything below is served locally so the app works without internet. -->
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=63">
-<link rel="stylesheet" href="globe.css?v=63">
-<link rel="stylesheet" href="splash.css?v=63">
+<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="globe.css?v=66">
+<link rel="stylesheet" href="splash.css?v=66">
 <!-- UI config first, then the theme runtime (applies theme before first paint). -->
-<script src="config/app-config.js?v=63"></script>
-<script src="js/theme.js?v=63"></script>
-<script src="js/splash.js?v=63"></script>
+<script src="config/app-config.js?v=66"></script>
+<script src="js/theme.js?v=66"></script>
+<script src="js/splash.js?v=66"></script>
 </head>
 <body>
 
 <!-- Startup splash (hidden by js/splash.js when the app is ready) -->
 <div id="appSplash" role="status" aria-live="polite" aria-busy="true" aria-label="Loading YASH TwinOps">
-  <img class="app-splash__logo" src="assets/yash-logo.svg" alt="YASH Technologies">
+  <img class="app-splash__logo app-splash__logo--light" src="assets/yash-logo.svg" alt="YASH Technologies">
+  <img class="app-splash__logo app-splash__logo--dark" src="assets/yash-logo-dark.svg" alt="YASH Technologies">
   <div class="app-splash__track"><div class="app-splash__bar"></div></div>
 </div>
 
@@ -177,8 +178,12 @@
         <div id="globeCanvasContainer" class="globe-canvas-wrap"></div>
         <!-- 2D Overlay layer for country pin labels -->
         <div id="globePinsOverlay" class="globe-pins-overlay"></div>
-        <!-- Background picker (options come from config/app-config.js) -->
+        <!-- Background picker + tour (options come from config/app-config.js) -->
         <div class="globe-bg-picker" id="globeBgPicker">
+          <button class="globe-bg-picker__btn globe-tour-btn" id="globeTourBtn" type="button" title="Fly between sites automatically (control-room mode)" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>
+            <span>Tour</span>
+          </button>
           <button class="globe-bg-picker__btn" id="globeBgPickerBtn" type="button" title="Change background" aria-haspopup="true" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
             <span>Background</span>
@@ -283,28 +288,28 @@
             <div class="icon blue">🏭</div>
             <div class="info">
               <div class="lbl">Total Production</div>
-              <div class="val">135.6 Mt <span class="trend up">&uarr; 2.1%</span></div>
+              <div class="val" id="rvFootProd">—</div>
             </div>
           </div>
           <div class="rv-f-stat-card">
             <div class="icon green">📈</div>
             <div class="info">
               <div class="lbl">Average OEE</div>
-              <div class="val">86.7% <span class="trend up">&uarr; 1.2%</span></div>
+              <div class="val" id="rvFootOee">—</div>
             </div>
           </div>
           <div class="rv-f-stat-card">
             <div class="icon yellow">⚡</div>
             <div class="info">
               <div class="lbl">Average SEC</div>
-              <div class="val">71.3 kWh/t <span class="trend down">&darr; 2.8%</span></div>
+              <div class="val" id="rvFootSec">—</div>
             </div>
           </div>
           <div class="rv-f-stat-card">
             <div class="icon gray">📦</div>
             <div class="info">
               <div class="lbl">Average TSR</div>
-              <div class="val">94.8% <span class="trend up">&uarr; 0.9%</span></div>
+              <div class="val" id="rvFootTsr">—</div>
             </div>
           </div>
         </div>
@@ -629,6 +634,6 @@
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/three/DRACOLoader.js"></script>
 <script src="vendor/three/GLTFLoader.js"></script>
-<script src="script.js?v=63"></script>
+<script src="script.js?v=66"></script>
 </body>
 </html>

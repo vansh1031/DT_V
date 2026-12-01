@@ -4,10 +4,13 @@ const crypto = require('crypto');
 const express = require('express');
 const db = require('./db');
 const auth = require('./auth');
+const healthRoutes = require('./routes/health');
+const { loginRateLimit, recordLoginFailure, recordLoginSuccess } = require('./middleware/login-rate-limit');
 
 const app = express();
 app.use(express.json());
 app.use(auth.attachUser); // sets req.user (or null) on every request
+app.use('/api', healthRoutes);
 
 auth.seedDefaultAdmin();
 
@@ -350,13 +353,15 @@ app.delete('/api/state', auth.requireAdmin, (req, res) => {
 // Auth — register/login/session, user management (admin only)
 // ------------------------------------------------------------------
 
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', loginRateLimit, (req, res) => {
   const { username, password } = req.body || {};
   if (!username || !password) return res.status(400).json({ error: 'username and password are required' });
   const row = auth.stmts.getUserByUsername.get(String(username).trim());
   if (!row || !auth.verifyPassword(password, row.password_hash)) {
+    recordLoginFailure(req);
     return res.status(401).json({ error: 'Invalid username or password' });
   }
+  recordLoginSuccess(req);
   const session = auth.createSession(row.id);
   res.json({ token: session.token, user: { id: row.id, username: row.username, role: row.role } });
 });

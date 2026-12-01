@@ -23,6 +23,9 @@ window.APP_CONFIG = {
     name: 'YASH TwinOps',
     tagline: 'Digital Twin Platform',
     pageTitle: 'YASH TwinOps — Digital Twin Platform',
+    logo: 'assets/yash-logo.svg', // header + light splash
+    logoDark: 'assets/yash-logo-dark.svg', // dark splash (header keeps `logo`)
+    useDarkLogoInHeader: false, // true = header also switches to `logoDark` in dark mode
   },
 
   // Startup screen: big logo + sliding line until the app is ready.
@@ -101,6 +104,12 @@ window.APP_CONFIG = {
     showArcs: true, // animated "data link" arcs from the HQ to every country hub
     showRings: true, // pulsing rings on every country hub
     hqCountry: 'india', // arcs start here (key from countryConfig in script.js)
+    showPlants: true, // status-coloured marker for every plant (hover = KPIs, click = open)
+    tour: {
+      enabled: true, // show the "Tour" button (control-room mode)
+      intervalMs: 6000, // time spent on each country
+      autoStart: false, // start touring as soon as the globe opens
+    },
     light: {
       texture: 'assets/globe/earth-blue-marble.jpg',
       bumpMap: 'assets/globe/earth-topology.png',

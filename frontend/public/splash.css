@@ -25,13 +25,12 @@
   height: auto;
   animation: app-splash-in 0.6s ease-out both;
 }
-/* The logo's blue/red needs a light backdrop on dark themes. */
-:root[data-theme="dark"] .app-splash__logo {
-  padding: 22px 30px;
-  border-radius: 20px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 60px rgba(0, 0, 0, 0.55);
-}
+/* Light theme shows the original logo; dark theme shows the dark-theme
+   variant (assets/yash-logo-dark.svg) — no backdrop card. */
+.app-splash__logo--dark { display: none; }
+:root[data-theme="dark"] .app-splash__logo--light { display: none; }
+:root[data-theme="dark"] .app-splash__logo--dark { display: block; }
+
 .app-splash__track {
   position: relative;
   width: min(260px, 60vw);
