@@ -2,6 +2,28 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 2
+
+### Startup splash screen
+* **What:** Big YASH logo in the centre, with one thin line sliding left ↔ right underneath until the app is ready.
+  Replaces the browser's endless loading spinner.
+* **See it:** Open or refresh the app. In dark mode the logo sits on a white card so its colours stay readable.
+* **Settings:** `splash` in `config/app-config.js` (`enabled`, `minDurationMs`, `maxWaitMs`).
+* The page now shows the splash immediately: heavy libraries load at the end of the page instead of blocking it.
+
+### Globe fully offline (verified)
+* **What:** A test that blocked every non-local request: **0 internet requests**. The globe, textures, 3D models and charts all loaded.
+* The Sales Guide page no longer falls back to the yash.com logo.
+
+### Slightly bigger stars
+* **What:** The brighter stars in the *Starfield* background are a bit larger and softer; faint ones are unchanged. *Deep space* stars are slightly bigger too.
+* **See it:** Globe → **Background** → *Starfield*.
+
+### Logo colours restored
+* The header logo keeps its original colours in dark mode.
+
+## Round 1
+
 ## 1. Dark mode
 * **What:** Full dark theme for every screen: header, globe, regional map, 3D factory, panels, charts.
 * **See it:** Click the **sun/moon button** in the header (left of *Sign in*). Your choice is remembered.
@@ -53,7 +75,7 @@ Start the app: `cd backend && npm install && npm start` → open http://localhos
 | `earth-dark.jpg` | Plain dark-blue Earth, no lights | Optional dark globe (config) |
 | `earth-blue-marble.jpg` | Daytime satellite Earth (NASA Blue Marble) | Light-mode globe (same as before, now local) |
 | `earth-topology.png` | Greyscale height map | Globe relief/bump |
-| `night-sky.png` | Starfield photo | "Starfield" background |
+| `night-sky.png` | Starfield photo (bright stars slightly enlarged by `tools/enlarge-stars.py`) | "Starfield" background |
 
 The other backgrounds are pure CSS (no images).
 Country maps in `assets/maps/` are generated from Natural Earth data.
@@ -61,4 +83,3 @@ Country maps in `assets/maps/` are generated from Natural Earth data.
 ## ⚠ Please review
 * **India map border:** Natural Earth shows *de facto* borders (e.g. Kashmir). If you need India's official
   border, replace `assets/maps/india.svg` with an approved outline. The globe texture is unaffected.
-* **Logo in dark mode:** shown in white for contrast. Remove the last rule in `globe.css` to keep the colour logo.

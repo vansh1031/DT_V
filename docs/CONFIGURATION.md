@@ -16,6 +16,8 @@ Two places, two audiences:
 | `brand.name` | `'YASH TwinOps'` | Header title |
 | `brand.tagline` | `'Digital Twin Platform'` | Header subtitle |
 | `brand.pageTitle` | `'YASH TwinOps — …'` | Browser tab title |
+| `splash.enabled` | `true` | Show the logo splash on startup |
+| `splash.minDurationMs` / `maxWaitMs` | `1200` / `8000` | Shortest / longest time the splash stays |
 | `theme.default` | `'dark'` / `'light'` / `'system'` | Theme for first-time visitors |
 | `theme.showToggle` | `true` | Show the sun/moon button in the header |
 | `typography.bodyFont` | `"'Inter', sans-serif"` | Body text font |

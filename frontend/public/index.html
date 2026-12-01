@@ -6,15 +6,21 @@
 <title>YASH TwinOps — Digital Twin Platform</title>
 <!-- Everything below is served locally so the app works without internet. -->
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=62">
-<link rel="stylesheet" href="globe.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="globe.css?v=63">
+<link rel="stylesheet" href="splash.css?v=63">
 <!-- UI config first, then the theme runtime (applies theme before first paint). -->
-<script src="config/app-config.js?v=62"></script>
-<script src="js/theme.js?v=62"></script>
-<script src="vendor/chart.js/chart.umd.min.js"></script>
-<script src="vendor/globe.gl/globe.gl.min.js"></script>
+<script src="config/app-config.js?v=63"></script>
+<script src="js/theme.js?v=63"></script>
+<script src="js/splash.js?v=63"></script>
 </head>
 <body>
+
+<!-- Startup splash (hidden by js/splash.js when the app is ready) -->
+<div id="appSplash" role="status" aria-live="polite" aria-busy="true" aria-label="Loading YASH TwinOps">
+  <img class="app-splash__logo" src="assets/yash-logo.svg" alt="YASH Technologies">
+  <div class="app-splash__track"><div class="app-splash__bar"></div></div>
+</div>
 
 <div id="app">
 
@@ -617,9 +623,12 @@
   </div>
 </div>
 
+<!-- Heavy libraries load last so the splash screen paints immediately. -->
+<script src="vendor/chart.js/chart.umd.min.js"></script>
+<script src="vendor/globe.gl/globe.gl.min.js"></script>
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/three/DRACOLoader.js"></script>
 <script src="vendor/three/GLTFLoader.js"></script>
-<script src="script.js?v=62"></script>
+<script src="script.js?v=63"></script>
 </body>
 </html>

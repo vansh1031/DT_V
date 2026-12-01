@@ -3479,7 +3479,8 @@ function init3DGlobe() {
     .ringLng('lng')
     .ringMaxRadius(4)
     .ringPropagationSpeed(1.6)
-    .ringRepeatPeriod(1400);
+    .ringRepeatPeriod(1400)
+    .onGlobeReady(() => window.dispatchEvent(new Event('app:globe-ready')));
 
   myGlobe.pointOfView({ lat: 20, lng: 78, altitude: 2.5 });
   initGlobeBackgroundPicker();

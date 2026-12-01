@@ -25,6 +25,13 @@ window.APP_CONFIG = {
     pageTitle: 'YASH TwinOps — Digital Twin Platform',
   },
 
+  // Startup screen: big logo + sliding line until the app is ready.
+  splash: {
+    enabled: true,
+    minDurationMs: 1200, // always show at least this long
+    maxWaitMs: 8000, // never block longer than this
+  },
+
   theme: {
     // 'light' | 'dark' | 'system' (follows the OS setting).
     // A user's choice from the header toggle overrides this in their browser.

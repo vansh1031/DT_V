@@ -64,8 +64,10 @@ frontend/
     style.css      Main styles (uses CSS variables / theme tokens)
     globe.css      Globe, backgrounds, picker, theme toggle styles
     script.js      All UI logic (3D scene, globe, dashboard)
+    splash.css     Startup splash screen
     config/        app-config.js  ← edit this for look & feel
     js/            theme.js       ← applies config + light/dark mode
+                   splash.js      ← hides the startup splash when ready
     vendor/        Local copies of third-party libraries and fonts
     assets/
       models/      Factory .glb models
@@ -102,8 +104,11 @@ tools/             One-off helper scripts (not used at runtime)
   1. `config/app-config.js` defines `window.APP_CONFIG`.
   2. `js/theme.js` turns config into CSS variables, picks light/dark,
      and exposes `window.AppTheme`.
-  3. `vendor/*`: Chart.js, globe.gl, Three.js r128 and its loaders.
-  4. `script.js`: the application.
+  3. `js/splash.js` shows the logo splash until the page and globe are ready.
+  4. *(end of `<body>`, so they don't block the splash)* `vendor/*`: Chart.js,
+     globe.gl, Three.js r128 and its loaders.
+  5. `script.js`: the application. It fires `app:globe-ready` when the
+     globe has drawn.
 * **Polling**: live readings every 3–4 s, alert badge every 8 s.
 * **3D**: Three.js r128 for the factory (GLTF + Draco models); globe.gl
   (it bundles its own Three.js) for the globe. The two never share a scene.
