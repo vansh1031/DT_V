@@ -1,0 +1,158 @@
+/* globe.css */
+
+/* Metric cards panel - right side glassmorphism */
+.metric-cards {
+  position: fixed;
+  top: 80px; /* below header */
+  right: 20px;
+  width: 260px;
+  max-width: 30vw;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  display: none; /* shown on hover */
+  z-index: 1000;
+}
+
+.metric-cards h3 {
+  margin: 0 0 8px 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.metric-cards p {
+  margin: 4px 0;
+  font-size: 0.95rem;
+}
+
+/* Globe pin items styling */
+.globe-pin-item {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  color: #fff;
+  text-align: center;
+}
+
+.globe-pin-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+}
+
+.globe-pin-dot {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border-radius: 50%;
+  margin: 4px auto 0;
+}
+
+/* Regional View Plant Analytics Sidebar */
+.rv-plant-sidebar {
+  position: absolute;
+  top: 20px;
+  right: -360px;
+  width: 320px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 100;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.rv-plant-sidebar.open {
+  right: 20px;
+}
+.rv-ps-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.rv-ps-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #0f172a;
+}
+.rv-ps-header button {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #64748b;
+  padding: 0 4px;
+}
+.rv-ps-header button:hover {
+  color: #0f172a;
+}
+.rv-ps-empty {
+  color: #64748b;
+  text-align: center;
+  margin-top: 20px;
+}
+.rv-ps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.rv-ps-stat {
+  display: flex;
+  flex-direction: column;
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+.rv-ps-stat .lbl {
+  font-size: 0.8rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+.rv-ps-stat .val {
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+.rv-ps-chart-wrap {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+  height: 120px;
+}
+.rv-ps-enter-btn {
+  background: #0891B2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s;
+}
+.rv-ps-enter-btn:hover {
+  background: #0e7490;
+}
