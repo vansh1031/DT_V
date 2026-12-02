@@ -12,7 +12,9 @@
 * ✅ Plant-level markers on the globe, coloured by status, with hover KPIs.
 * ✅ Control-room "Tour" mode that flies between countries.
 * ⏭ Full-screen kiosk toggle and per-plant tour stops.
+* ✅ Interactive country page: real plant positions, layers, zoom, live snapshot, compare.
 * ⏭ Hand-made country maps with official borders (see note in CHANGES.md).
+* ⏭ One 3D scene per plant (today every plant opens the same showroom).
 
 ## Reliability & offline
 * ✅ Every library, font, texture and map is served locally.
@@ -27,8 +29,9 @@
 * ⏭ Split `server.js` into `backend/routes/*`.
 * ✅ `npm test` with API smoke tests (node:test, no dependencies).
 * ⏭ Add ESLint + Prettier.
-* ⏭ Move plant/country data (`countryConfig`, `plantConfig` in `script.js`)
-  into the database, so admins can add sites without code changes.
+* ✅ Sites linked to the database (`plants.site_key`) with live per-site data.
+* ⏭ Move the remaining reference figures (`plantConfig` in `script.js`) into
+  the database, so admins can add sites without code changes.
 
 ## Security
 * ✅ Startup warning when default ingest credentials are used.

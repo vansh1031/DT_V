@@ -5,12 +5,14 @@ const express = require('express');
 const db = require('./db');
 const auth = require('./auth');
 const healthRoutes = require('./routes/health');
+const sitesRoutes = require('./routes/sites');
 const { loginRateLimit, recordLoginFailure, recordLoginSuccess } = require('./middleware/login-rate-limit');
 
 const app = express();
 app.use(express.json());
 app.use(auth.attachUser); // sets req.user (or null) on every request
 app.use('/api', healthRoutes);
+app.use('/api', sitesRoutes.router);
 
 auth.seedDefaultAdmin();
 
@@ -843,6 +845,7 @@ function tickOee() {
     date: new Date().toISOString().slice(0, 10),
     availability, performance, quality, oee,
   });
+  sitesRoutes.tickSiteOee(); // per-site OEE for the regional view
 }
 setInterval(tickOee, 60 * 1000);
 tickOee();
@@ -1272,51 +1275,6 @@ app.patch('/api/nodes/:id/datasource', auth.requireAdmin, (req, res) => {
   res.json({ success: true, protocol, interval });
 });
 
-app.get('/api/plants/overview', (req, res) => {
-  try {
-    const plants = db.prepare("SELECT * FROM plants WHERE parent_id IS NULL OR kind = 'plant'").all();
-    const nodeCount = db.prepare("SELECT COUNT(*) AS c FROM nodes").get().c;
-    const alertSummary = stmts.alertSummary.all();
-    const critAlerts = (alertSummary.find(a => a.severity === 'critical') || {}).count || 0;
-    const warnAlerts = (alertSummary.find(a => a.severity === 'warning') || {}).count || 0;
-    const latestOee = db.prepare("SELECT oee FROM oee_daily ORDER BY date DESC LIMIT 1").get();
-    const oeeVal = latestOee ? latestOee.oee : 89.2;
-
-    const result = plants.map(p => ({
-      id: p.id,
-      name: p.name || 'Indore Smart Plant',
-      city: p.city || 'Indore',
-      country: p.country || 'India',
-      lat: p.lat || 22.7196,
-      lng: p.lng || 75.8577,
-      status: p.status || 'operational',
-      activeAssets: Math.max(nodeCount, 3),
-      totalEnergyMw: 1.24,
-      oee: oeeVal,
-      alerts: { critical: critAlerts, warning: warnAlerts }
-    }));
-
-    if (!result.length) {
-      result.push({
-        id: 1,
-        name: 'Indore Smart Plant',
-        city: 'Indore',
-        country: 'India',
-        lat: 22.7196,
-        lng: 75.8577,
-        status: 'operational',
-        activeAssets: Math.max(nodeCount, 3),
-        totalEnergyMw: 1.24,
-        oee: oeeVal,
-        alerts: { critical: critAlerts, warning: warnAlerts }
-      });
-    }
-
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 // ------------------------------------------------------------------
 // World Map asset sync & serving (Light theme & Dark fallback)
 // ------------------------------------------------------------------

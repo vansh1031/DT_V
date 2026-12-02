@@ -341,6 +341,65 @@ if (oeeCount === 0) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Sites: link the six sites shown on the globe / regional view (frontend
+// keys alpha…sigma) to rows in `plants`, so live machines, alerts and OEE
+// can be reported per site. Idempotent: safe on new and existing DBs.
+// ---------------------------------------------------------------------------
+if (!db.prepare('PRAGMA table_info(plants)').all().some((c) => c.name === 'site_key')) {
+  db.exec('ALTER TABLE plants ADD COLUMN site_key TEXT');
+}
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_plants_site_key ON plants(site_key) WHERE site_key IS NOT NULL');
+
+const SITES = [
+  // key, existing-plant city (null = always create), name, city, country, lat, lng, status
+  ['alpha', 'Indore', 'Alpha IoT Hub', 'Indore', 'India', 22.7196, 75.8577, 'operational'],
+  ['beta', null, 'Beta Edge Facility', 'Pune', 'India', 18.5204, 73.8567, 'operational'],
+  ['gamma', null, 'Gamma Sensor Network', 'Hyderabad', 'India', 17.385, 78.4867, 'maintenance'],
+  ['delta', null, 'Delta Compute Center', 'Bengaluru', 'India', 12.9716, 77.5946, 'operational'],
+  ['omega', 'Stuttgart', 'Omega Automated Facility', 'Stuttgart', 'Germany', 48.7758, 9.1829, 'operational'],
+  ['sigma', 'Detroit', 'Sigma Robotics Hub', 'Detroit', 'USA', 42.3314, -83.0458, 'operational'],
+];
+for (const [key, existingCity, name, city, country, lat, lng, status] of SITES) {
+  if (db.prepare('SELECT 1 FROM plants WHERE site_key = ?').get(key)) continue;
+  const existing = existingCity
+    ? db.prepare("SELECT id FROM plants WHERE parent_id IS NULL AND kind = 'plant' AND city = ? AND site_key IS NULL ORDER BY id LIMIT 1").get(existingCity)
+    : null;
+  if (existing) {
+    db.prepare('UPDATE plants SET site_key = ? WHERE id = ?').run(key, existing.id);
+  } else {
+    db.prepare("INSERT INTO plants (parent_id, name, kind, city, country, lat, lng, status, site_key) VALUES (NULL, ?, 'plant', ?, ?, ?, ?, ?, ?)")
+      .run(name, city, country, lat, lng, status, key);
+  }
+}
+
+// Daily OEE per site (oee_daily.node_id references nodes, so sites get
+// their own table). Written by the OEE tick in server.js.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS plant_oee_daily (
+    date         TEXT    NOT NULL,
+    plant_id     INTEGER NOT NULL REFERENCES plants(id) ON DELETE CASCADE,
+    availability REAL    NOT NULL,
+    performance  REAL    NOT NULL,
+    quality      REAL    NOT NULL,
+    oee          REAL    NOT NULL,
+    updated_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (date, plant_id)
+  );
+`);
+// The HQ site hosts the factory showroom, so it inherits the existing
+// plant-wide history the first time (gives its 7-day chart real points).
+{
+  const hq = db.prepare("SELECT id FROM plants WHERE site_key = 'alpha'").get();
+  const hasRows = hq && db.prepare('SELECT 1 FROM plant_oee_daily WHERE plant_id = ? LIMIT 1').get(hq.id);
+  if (hq && !hasRows) {
+    db.prepare(`
+      INSERT OR IGNORE INTO plant_oee_daily (date, plant_id, availability, performance, quality, oee)
+      SELECT date, ?, availability, performance, quality, oee FROM oee_daily WHERE node_id IS NULL
+    `).run(hq.id);
+  }
+}
+
 // Migration: existing databases created before per-node scale existed
 // won't have picked up the column from CREATE TABLE IF NOT EXISTS (that
 // clause is a no-op once the table already exists). Add it if missing.

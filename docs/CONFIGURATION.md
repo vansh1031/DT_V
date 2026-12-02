@@ -32,6 +32,9 @@ Two places, two audiences:
 | `globe.showPlants` | `true` | Status-coloured plant markers (hover = KPIs, click = open) |
 | `globe.tour.enabled` / `intervalMs` / `autoStart` | `true` / `6000` / `false` | Tour button; time per country; start automatically |
 | `globe.light.*` / `globe.dark.*` | `texture`, `bumpMap`, `atmosphere`, `arcColor`, `ringColor`, `background` | Per-theme globe look |
+| `region.pollIntervalMs` | `10000` | How often the country page refreshes live data |
+| `region.oeeTarget` / `oeeWarnBelow` | `85` / `75` | OEE target line; OEE colours (green ≥ target, red < warn) |
+| `kpiDefinitions.<kpi>` | `{ label, title, text, better }` | Text behind the (i) buttons on KPI tiles; `better` = `'higher'` or `'lower'` |
 | `backgrounds` | `[{ id, label }]` | Options in the globe's Background picker |
 | `scene3d.light.*` / `scene3d.dark.*` | `background`, `gridMajor`, `gridMinor`, `floor`, `groundLight` | Factory 3D scene colours |
 

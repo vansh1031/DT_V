@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css?v=66">
 <link rel="stylesheet" href="globe.css?v=66">
 <link rel="stylesheet" href="splash.css?v=66">
+<link rel="stylesheet" href="region.css?v=66">
 <!-- UI config first, then the theme runtime (applies theme before first paint). -->
 <script src="config/app-config.js?v=66"></script>
 <script src="js/theme.js?v=66"></script>
@@ -203,121 +204,8 @@
     <!-- LEVEL 1.5: REGIONAL 2D VIEW                                  -->
     <!-- ============================================================ -->
     <div id="regionalView" class="regional-view view-hidden">
-      
-      <div class="rv-content">
-        <!-- Left Sidebar: Plant List -->
-        <div class="rv-sidebar-left">
-          <div class="rv-country-header">
-            <span class="rv-flag" id="rvFlag">🇮🇳</span>
-            <div class="rv-country-info">
-              <div class="rv-cname" id="rvCName">India</div>
-              <div class="rv-cplants" id="rvCPlantsCount">4 Plants</div>
-            </div>
-          </div>
-          <div class="rv-plant-list" id="rvPlantList">
-            <!-- Plant items injected here -->
-          </div>
-        </div>
-
-        <!-- Center: Map -->
-        <div class="rv-center-map">
-          <!-- Abstract grid background map -->
-          <div class="rv-map-canvas" id="rvMapCanvas">
-            <!-- Map pins injected here -->
-          </div>
-          <div class="rv-compass">
-            <span class="rv-n">N</span>
-            <div class="rv-arrow"></div>
-          </div>
-          <div class="rv-map-controls">
-            <button>+</button>
-            <button>-</button>
-          </div>
-
-          <!-- Right Sidebar for Plant Analytics -->
-          <div id="rvPlantSidebar" class="rv-plant-sidebar">
-            <div class="rv-ps-header">
-              <h3 id="rvPsName">Select a Plant</h3>
-              <button id="rvPsClose">&times;</button>
-            </div>
-            <div class="rv-ps-content" id="rvPsContent">
-              <p class="rv-ps-empty" id="rvPsEmpty">Click on a map pin to view real-time plant analytics.</p>
-              
-              <div id="rvPsStats" style="display: none;">
-                <div class="rv-ps-grid">
-                  <div class="rv-ps-stat">
-                    <span class="lbl">OEE</span>
-                    <strong class="val" id="rvPsOee">--%</strong>
-                  </div>
-                  <div class="rv-ps-stat">
-                    <span class="lbl">Production</span>
-                    <strong class="val" id="rvPsProd">--</strong>
-                  </div>
-                  <div class="rv-ps-stat">
-                    <span class="lbl">Energy (SEC)</span>
-                    <strong class="val" id="rvPsSec">--</strong>
-                  </div>
-                  <div class="rv-ps-stat">
-                    <span class="lbl">TSR</span>
-                    <strong class="val" id="rvPsTsr">--</strong>
-                  </div>
-                </div>
-                
-                <div class="rv-ps-chart-wrap">
-                  <canvas id="rvPsChart"></canvas>
-                </div>
-
-                <button class="rv-ps-enter-btn" id="rvPsEnterBtn">Enter 3D Showroom &rarr;</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Footer -->
-      <div class="rv-footer">
-        <div class="rv-f-brand">
-          <div class="icon">📊</div>
-          <div>
-            <div class="title" id="rvFootTitle">India Overview</div>
-            <div class="sub" id="rvFootSub">4 Plants &middot; 1 Country</div>
-          </div>
-        </div>
-        <div class="rv-f-stats">
-          <div class="rv-f-stat-card">
-            <div class="icon blue">🏭</div>
-            <div class="info">
-              <div class="lbl">Total Production</div>
-              <div class="val" id="rvFootProd">—</div>
-            </div>
-          </div>
-          <div class="rv-f-stat-card">
-            <div class="icon green">📈</div>
-            <div class="info">
-              <div class="lbl">Average OEE</div>
-              <div class="val" id="rvFootOee">—</div>
-            </div>
-          </div>
-          <div class="rv-f-stat-card">
-            <div class="icon yellow">⚡</div>
-            <div class="info">
-              <div class="lbl">Average SEC</div>
-              <div class="val" id="rvFootSec">—</div>
-            </div>
-          </div>
-          <div class="rv-f-stat-card">
-            <div class="icon gray">📦</div>
-            <div class="info">
-              <div class="lbl">Average TSR</div>
-              <div class="val" id="rvFootTsr">—</div>
-            </div>
-          </div>
-        </div>
-        <!-- Right side KPI Graph -->
-        <div class="rv-f-graph" style="margin-left:auto; padding: 0 20px;">
-          <canvas id="rvKpiGraph" width="200" height="80"></canvas>
-        </div>
-      </div>
+      <!-- Built by js/region-view.js (list, map, plant panel, KPI strip). -->
+      <div id="rgnRoot"></div>
     </div>
 
     <div id="palette">
@@ -634,6 +522,8 @@
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/three/DRACOLoader.js"></script>
 <script src="vendor/three/GLTFLoader.js"></script>
+<script src="assets/maps/projections.js?v=66"></script>
+<script src="js/region-view.js?v=66"></script>
 <script src="script.js?v=66"></script>
 </body>
 </html>

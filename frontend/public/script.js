@@ -3088,7 +3088,6 @@ function switchHierarchyLevel(level, updateHash = true) {
       try { history.pushState({ level: 'map' }, '', '#map'); } catch(e){ window.location.hash = '#map'; }
     }
 
-    loadPlantOverview();
     startGlobeLoop();
     resizeGlobeCanvas();
   }
@@ -3104,12 +3103,12 @@ const countryConfig = {
 };
 
 const plantConfig = {
-  alpha: { id: 1, key: 'alpha', name: 'Alpha IoT Hub', flag: '🇮🇳', city: 'Node Alpha', country: 'India', lat: 22.7196, lng: 75.8577, oee: '88.5%', production: '52.3 Mt', sec: '68.7 kWh/t', tsr: '96.4%', capacity: '5.2 Mt/Year', commissioned: '2012', assets: '14 Online', power: '1.24 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
-  beta: { id: 4, key: 'beta', name: 'Beta Edge Facility', flag: '🇮🇳', city: 'Node Beta', country: 'India', lat: 18.5204, lng: 73.8567, oee: '85.4%', production: '41.2 Mt', sec: '72.1 kWh/t', tsr: '92.1%', capacity: '4.5 Mt/Year', commissioned: '2015', assets: '8 Online', power: '0.85 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
-  gamma: { id: 8, key: 'gamma', name: 'Gamma Sensor Network', flag: '🇮🇳', city: 'Node Gamma', country: 'India', lat: 17.3850, lng: 78.4867, oee: '76.2%', production: '38.5 Mt', sec: '75.4 kWh/t', tsr: '89.5%', capacity: '4.8 Mt/Year', commissioned: '2018', assets: '12 Online', power: '1.10 MW', status: 'Maintenance', statusClass: 'warn', color: 0x005BA1 },
-  delta: { id: 5, key: 'delta', name: 'Delta Compute Center', flag: '🇮🇳', city: 'Node Delta', country: 'India', lat: 12.9716, lng: 77.5946, oee: '91.0%', production: '62.1 Mt', sec: '65.2 kWh/t', tsr: '97.2%', capacity: '6.0 Mt/Year', commissioned: '2019', assets: '22 Online', power: '2.10 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
-  omega: { id: 2, key: 'omega', name: 'Omega Automated Facility', flag: '🇩🇪', city: 'Node Omega', country: 'Germany', lat: 48.7758, lng: 9.1829, oee: '92.4%', production: '48.9 Mt', sec: '64.1 kWh/t', tsr: '95.1%', capacity: '5.0 Mt/Year', commissioned: '2014', assets: '18 Online', power: '1.86 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
-  sigma: { id: 3, key: 'sigma', name: 'Sigma Robotics Hub', flag: '🇺🇸', city: 'Node Sigma', country: 'USA', lat: 42.3314, lng: -83.0458, oee: '87.1%', production: '55.4 Mt', sec: '70.5 kWh/t', tsr: '93.8%', capacity: '5.5 Mt/Year', commissioned: '2011', assets: '12 Online', power: '1.45 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 }
+  alpha: { id: 1, key: 'alpha', name: 'Alpha IoT Hub', flag: '🇮🇳', city: 'Indore', country: 'India', lat: 22.7196, lng: 75.8577, oee: '88.5%', production: '52.3 Mt', sec: '68.7 kWh/t', tsr: '96.4%', capacity: '5.2 Mt/Year', commissioned: '2012', assets: '14 Online', power: '1.24 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
+  beta: { id: 4, key: 'beta', name: 'Beta Edge Facility', flag: '🇮🇳', city: 'Pune', country: 'India', lat: 18.5204, lng: 73.8567, oee: '85.4%', production: '41.2 Mt', sec: '72.1 kWh/t', tsr: '92.1%', capacity: '4.5 Mt/Year', commissioned: '2015', assets: '8 Online', power: '0.85 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
+  gamma: { id: 8, key: 'gamma', name: 'Gamma Sensor Network', flag: '🇮🇳', city: 'Hyderabad', country: 'India', lat: 17.3850, lng: 78.4867, oee: '76.2%', production: '38.5 Mt', sec: '75.4 kWh/t', tsr: '89.5%', capacity: '4.8 Mt/Year', commissioned: '2018', assets: '12 Online', power: '1.10 MW', status: 'Maintenance', statusClass: 'warn', color: 0x005BA1 },
+  delta: { id: 5, key: 'delta', name: 'Delta Compute Center', flag: '🇮🇳', city: 'Bengaluru', country: 'India', lat: 12.9716, lng: 77.5946, oee: '91.0%', production: '62.1 Mt', sec: '65.2 kWh/t', tsr: '97.2%', capacity: '6.0 Mt/Year', commissioned: '2019', assets: '22 Online', power: '2.10 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
+  omega: { id: 2, key: 'omega', name: 'Omega Automated Facility', flag: '🇩🇪', city: 'Stuttgart', country: 'Germany', lat: 48.7758, lng: 9.1829, oee: '92.4%', production: '48.9 Mt', sec: '64.1 kWh/t', tsr: '95.1%', capacity: '5.0 Mt/Year', commissioned: '2014', assets: '18 Online', power: '1.86 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 },
+  sigma: { id: 3, key: 'sigma', name: 'Sigma Robotics Hub', flag: '🇺🇸', city: 'Detroit', country: 'USA', lat: 42.3314, lng: -83.0458, oee: '87.1%', production: '55.4 Mt', sec: '70.5 kWh/t', tsr: '93.8%', capacity: '5.5 Mt/Year', commissioned: '2011', assets: '12 Online', power: '1.45 MW', status: 'Operational', statusClass: 'ok', color: 0x005BA1 }
 };
 
 let currentActiveCountry = 'india';
@@ -3132,232 +3131,27 @@ function selectPlantAndEnter(plantKey) {
   switchHierarchyLevel('plant');
 }
 
-/** First number in a string like '52.3 Mt' or '88.5%' (NaN if none). */
-function leadingNumber(text) {
-  const m = /-?\d+(\.\d+)?/.exec(String(text == null ? '' : text));
-  return m ? parseFloat(m[0]) : NaN;
-}
-
-/** Fills the regional footer strip from the selected country's plants. */
-function renderRegionFooter(countryKey) {
-  const c = countryConfig[countryKey];
-  if (!c) return;
-  const plants = c.plants.map((k) => plantConfig[k]).filter(Boolean);
-  const nums = (field) => plants.map((p) => leadingNumber(p[field])).filter((n) => !Number.isNaN(n));
-  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
-  const avg = (arr) => (arr.length ? sum(arr) / arr.length : NaN);
-  const fmt = (n, unit) => (Number.isNaN(n) ? '—' : n.toFixed(1) + unit);
-  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  set('rvFootTitle', `${c.name} Overview`);
-  set('rvFootSub', `${plants.length} Plant${plants.length === 1 ? '' : 's'} · 1 Country`);
-  set('rvFootProd', fmt(sum(nums('production')), ' Mt'));
-  set('rvFootOee', fmt(avg(nums('oee')), '%'));
-  set('rvFootSec', fmt(avg(nums('sec')), ' kWh/t'));
-  set('rvFootTsr', fmt(avg(nums('tsr')), '%'));
-}
-
-function openRegionView(countryKey) {
+/**
+ * Opens the country page (js/region-view.js). `plantKey` pre-selects a plant,
+ * e.g. when a plant marker on the globe is clicked.
+ */
+function openRegionView(countryKey, plantKey) {
   currentActiveCountry = countryKey || 'india';
-  renderRegionView(currentActiveCountry);
-  renderRegionFooter(currentActiveCountry);
   switchHierarchyLevel('region');
-  renderKpiGraph(currentActiveCountry);
+  if (window.RegionView) window.RegionView.open(currentActiveCountry, plantKey);
 }
 
-let rvKpiChart = null;
-function renderKpiGraph(countryKey) {
-  const ctx = document.getElementById('rvKpiGraph');
-  if (!ctx || typeof Chart === 'undefined') return;
-  
-  if (rvKpiChart) {
-    rvKpiChart.destroy();
-  }
-  
-  const data = [65, 59, 80, 81, 56, 55, 40];
-  if (countryKey === 'germany') data.reverse();
-  if (countryKey === 'usa') data.fill(70);
-
-  rvKpiChart = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-      datasets: [{
-        label: 'Production (Mt)',
-        data: data,
-        borderColor: '#0891B2',
-        backgroundColor: 'rgba(8, 145, 178, 0.2)',
-        tension: 0.4,
-        fill: true,
-        pointRadius: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { display: false },
-        y: { display: false, min: 0 }
-      }
-    }
+if (window.RegionView) {
+  window.RegionView.init({
+    countryConfig,
+    plantConfig,
+    apiJson,
+    isSignedIn,
+    enterPlant: (plantKey) => selectPlantAndEnter(plantKey),
   });
 }
-
-function renderRegionView(countryKey) {
-  const c = countryConfig[countryKey];
-  if (!c) return;
-  
-  // Header Info
-  const rvCountryName = document.getElementById('rvCountryName');
-  const rvFlag = document.getElementById('rvFlag');
-  const rvCName = document.getElementById('rvCName');
-  const rvCPlantsCount = document.getElementById('rvCPlantsCount');
-  
-  if (rvCountryName) rvCountryName.textContent = c.name;
-  if (rvFlag) rvFlag.textContent = c.flag;
-  if (rvCName) rvCName.textContent = c.name;
-  if (rvCPlantsCount) rvCPlantsCount.textContent = `${c.plants.length} Plants`;
-
-  // Plant List
-  const listEl = document.getElementById('rvPlantList');
-  if (listEl) {
-    listEl.innerHTML = '';
-    c.plants.forEach((pkey, index) => {
-      const p = plantConfig[pkey];
-      if(!p) return;
-      const card = document.createElement('div');
-      card.className = 'rv-plant-card' + (index === 0 ? ' active' : '');
-      card.dataset.plant = pkey;
-      card.innerHTML = `
-        <div class="rv-pc-info">
-          <div class="rv-pc-icon">🏢</div>
-          <div>
-            <div class="rv-pc-name">${p.name}</div>
-            <div class="rv-pc-status"><div class="dot ${p.statusClass}"></div>${p.status}</div>
-          </div>
-        </div>
-        <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" width="16" height="16"><path d="M9 18l6-6-6-6"/></svg>
-      `;
-      card.addEventListener('click', () => {
-        openPlantSidebar(pkey);
-      });
-      listEl.appendChild(card);
-    });
-  }
-
-  // Map Pins
-  const mapCanvas = document.getElementById('rvMapCanvas');
-  if (mapCanvas) {
-    mapCanvas.innerHTML = '';
-    
-    // Add Background Silhouette Map
-    if (c.mapUrl) {
-      const bgMap = document.createElement('div');
-      bgMap.className = 'rv-map-bg-image';
-      bgMap.style.backgroundImage = `url('${c.mapUrl}')`;
-      mapCanvas.appendChild(bgMap);
-    }
-    
-    c.plants.forEach((pkey, index) => {
-      const p = plantConfig[pkey];
-      if(!p) return;
-      const pin = document.createElement('div');
-      pin.className = `rv-map-pin ${p.statusClass}` + (index === 0 ? ' active' : '');
-      pin.dataset.plant = pkey;
-      
-      // Rough mapping for India bounds for visual effect (just placeholders)
-      let top = '50%', left = '50%';
-      if(pkey === 'alpha') { top = '45%'; left = '40%'; }
-      if(pkey === 'beta') { top = '55%'; left = '30%'; }
-      if(pkey === 'gamma') { top = '65%'; left = '45%'; }
-      if(pkey === 'delta') { top = '75%'; left = '42%'; }
-      
-      pin.style.top = top;
-      pin.style.left = left;
-      
-      pin.innerHTML = `
-        <div class="rv-mp-marker"></div>
-        <div class="rv-mp-label">${p.name}</div>
-      `;
-      mapCanvas.appendChild(pin);
-    });
-  }
-
-  // Back Button
-  const rvBackBtn = document.getElementById('rvBackBtn');
-  if (rvBackBtn) {
-    rvBackBtn.onclick = () => switchHierarchyLevel('map');
-  }
-}
-
-let rvPsChartInstance = null;
-
-function openPlantSidebar(plantKey) {
-  const p = plantConfig[plantKey];
-  if (!p) return;
-
-  const sidebar = document.getElementById('rvPlantSidebar');
-  const nameEl = document.getElementById('rvPsName');
-  const emptyEl = document.getElementById('rvPsEmpty');
-  const statsEl = document.getElementById('rvPsStats');
-  
-  if (nameEl) nameEl.textContent = p.name;
-  if (emptyEl) emptyEl.style.display = 'none';
-  if (statsEl) statsEl.style.display = 'block';
-
-  const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setEl('rvPsOee', p.oee);
-  setEl('rvPsProd', p.production);
-  setEl('rvPsSec', p.sec);
-  setEl('rvPsTsr', p.tsr);
-
-  const btn = document.getElementById('rvPsEnterBtn');
-  if (btn) {
-    btn.onclick = () => {
-      if (sidebar) sidebar.classList.remove('open');
-      selectPlantAndEnter(plantKey);
-    };
-  }
-
-  if (sidebar) sidebar.classList.add('open');
-
-  const ctx = document.getElementById('rvPsChart');
-  if (ctx && typeof Chart !== 'undefined') {
-    if (rvPsChartInstance) rvPsChartInstance.destroy();
-    
-    const base = parseFloat(p.oee) || 80;
-    const data = Array.from({length: 6}, () => base + (Math.random() * 10 - 5));
-    
-    rvPsChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        datasets: [{
-          label: 'OEE',
-          data: data,
-          backgroundColor: '#0891B2',
-          borderRadius: 4
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { min: 0, max: 100 } }
-      }
-    });
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const closeBtn = document.getElementById('rvPsClose');
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      const sb = document.getElementById('rvPlantSidebar');
-      if (sb) sb.classList.remove('open');
-    });
-  }
-});
+const rvBackBtn = document.getElementById('rvBackBtn');
+if (rvBackBtn) rvBackBtn.addEventListener('click', () => switchHierarchyLevel('map'));
 
 // ============================================================================
 // LEVEL 1 — 3D GLOBE (globe.gl)
@@ -3517,8 +3311,7 @@ function openPlantFromGlobe(plant) {
   stopGlobeTour();
   const country = countryOfPlant(plant.key);
   if (!country) return;
-  openRegionView(country.key);
-  openPlantSidebar(plant.key);
+  openRegionView(country.key, plant.key);
 }
 
 // ---- Guided tour ("control-room mode"): fly between countries ------------
@@ -3753,29 +3546,6 @@ window.addEventListener('popstate', (e) => {
   }
 });
 
-// Load dynamic data for plants from backend
-async function loadPlantOverview() {
-  try {
-    const plants = await apiJson('/plants/overview').catch(() => null);
-    if (!plants || !plants.length) return;
-    plants.forEach(p => {
-      const matchKey = Object.keys(plantConfig).find(k => {
-        const item = plantConfig[k];
-        return (p.city && item.city.toLowerCase() === p.city.toLowerCase()) ||
-               (p.country && item.country.toLowerCase() === p.country.toLowerCase());
-      });
-      if (matchKey && plantConfig[matchKey]) {
-        if (p.oee != null) plantConfig[matchKey].oee = p.oee + '%';
-        if (p.activeAssets != null) plantConfig[matchKey].assets = `${p.activeAssets} Online`;
-        if (p.totalEnergyMw != null) plantConfig[matchKey].power = `${p.totalEnergyMw} MW`;
-      }
-    });
-    updateGlobeCard(currentActivePlant);
-  } catch (e) {
-    console.warn('Could not load plant overview:', e);
-  }
-}
-loadPlantOverview();
 
 // Initialize starting view: Default to 'map' unless direct hash is '#plant'
 if (window.location.hash === '#plant' || window.location.hash === '#showroom') {

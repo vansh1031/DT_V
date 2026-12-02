@@ -42,7 +42,7 @@ flowchart LR
 | Level | Screen | What you see | Main code |
 |---|---|---|---|
 | 1 | **Global view** | 3D globe, country pins, plant markers, data-link arcs, Tour, background picker | `script.js` → `init3DGlobe()` |
-| 1.5 | **Regional view** | Country outline map, plant list, KPI strip | `openRegionView()`, `renderRegionView()` |
+| 1.5 | **Regional view** | Searchable plant list, interactive map (real positions, layers, zoom), plant snapshot (live/ref KPIs, alerts, assets), compare, KPI strip | `js/region-view.js` (`RegionView.open()`) |
 | 2 | **Plant showroom** | Drag-and-drop 3D factory, live sensor colours, side dashboard | the main IIFE at the top of `script.js` |
 | — | Dashboard tabs | Assets, Sensors, Alerts, Analytics, Reports, Users, Roles, Data Sources (left nav rail) | `script.js` (dashboard section) |
 
@@ -75,7 +75,7 @@ frontend/
     assets/
       models/      Factory .glb models
       globe/       Globe textures and starfield
-      maps/        Country outline SVGs (regional view)
+      maps/        Country outline SVGs + projections.js (plant positions)
   components/      UI drafts not yet wired into the app
 docs/              You are here
 tools/             One-off helper scripts (not used at runtime)
@@ -98,6 +98,13 @@ tools/             One-off helper scripts (not used at runtime)
 * **Simulators** (timers in `server.js`): part and node sensor random-walks,
   OEE roll-up every minute, history trimmed to 14 days every hour. Real
   devices replace simulated values by pushing to the ingest endpoints.
+* **Sites** (`routes/sites.js`): each globe site (alpha…sigma) is a root row in
+  `plants` with a `site_key`. Machines belong to a site via `nodes.plant_id`
+  (directly or through a bay); machines with no plant belong to the HQ site.
+  `GET /api/sites/live` and `GET /api/sites/:key` return per-site machines,
+  alerts and OEE (+7-day trend from `plant_oee_daily`, written every minute).
+  Sites without machines return `live: false`; the UI then shows reference
+  figures labelled REF.
 * **Health**: `GET /api/health` (status, version, uptime, DB check).
 * **Tests**: `npm test` starts the server on a free port with a temporary
   database (`DB_PATH`) and runs `backend/test/*.test.js` with `node:test`.

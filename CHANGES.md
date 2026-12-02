@@ -2,6 +2,44 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 4: new country page
+
+Open it: click a country pin on the globe (or a plant marker).
+
+### Left: find plants fast
+* Country summary: operational / maintenance counts and live alert total.
+* **Search** by plant or city, **filter** by status, **sort** by OEE, production, alerts or name.
+* Each card: OEE (green / amber / red against target), power, live alerts, 7-day OEE sparkline.
+* Real city names (Indore, Pune, Hyderabad, Bengaluru, Stuttgart, Detroit).
+
+### Centre: interactive map
+* Plants sit at their **real locations** (computed from latitude/longitude).
+* **Hover** a pin → quick card. **Click** → select. **Double-click** → straight into 3D.
+* **Colour by** Status, OEE, Energy or Alerts (buttons top-left). Pin size = production (or power).
+* **Links**: animated data links from HQ to each plant (India only, where HQ is).
+* **Zoom**: mouse wheel or +/− buttons; drag to pan; ⤢ resets.
+
+### Right: plant snapshot
+* Tabs: **Overview**, **Alerts**, **Assets** (each machine with running / warning / critical).
+* KPI tiles compared with the country average. **(i)** explains each KPI; text is editable in `kpiDefinitions` in the config.
+* **LIVE** vs **REF** badges: LIVE = from connected machines; REF = reference figure (no live source yet).
+* 7-day OEE chart with target line (real history, no more random numbers).
+* Acknowledge alerts right here (when signed in).
+
+### Bottom: country strip
+* Plants, total production, average OEE and SEC, total power, and **OEE by plant** bars (click a bar to select).
+
+### Compare plants
+* **⇄ Compare plants** (left) or **⇄ Compare** (panel): any two plants side by side; the better value is green.
+
+### Behind the scenes
+* New API: `GET /api/sites/live` and `GET /api/sites/:key` (machines, alerts, OEE + 7-day trend per site). Refreshes every 10 s while the page is open.
+* OEE is now recorded **per site** every minute.
+* Only the HQ (Alpha, Indore) has machines today, so it is the only site with LIVE data. Others show REF figures and "No live feed" until their machines are linked.
+* Fixed: the old page showed one factory-wide OEE for every plant, and a random chart.
+* Removed a duplicate `/api/plants/overview` route. 10 automated tests now (`npm test`).
+* Settings: `region` (refresh interval, OEE target) and `kpiDefinitions` in `config/app-config.js`.
+
 ## Round 3
 
 ### Splash: dark-theme logo, no white card

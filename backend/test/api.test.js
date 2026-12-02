@@ -146,3 +146,25 @@ test('the page loads nothing from the internet (offline rule)', async () => {
   const css = await api('GET', '/style.css');
   assert.doesNotMatch(css.text, /@import\s+url\(['"]?https?:/);
 });
+
+test('sites: all six sites are reported, HQ hosts the live machines', async () => {
+  const { status, json } = await api('GET', '/api/sites/live');
+  assert.equal(status, 200);
+  assert.deepEqual(json.map((s) => s.siteKey).sort(), ['alpha', 'beta', 'delta', 'gamma', 'omega', 'sigma']);
+  for (const site of json) {
+    assert.equal(site.assets.total, site.assets.running + site.assets.warning + site.assets.critical);
+    if (!site.live) {
+      assert.equal(site.assets.total, 0);
+      assert.equal(site.oee, null, 'sites without machines must not invent an OEE');
+    }
+  }
+  assert.ok(json.find((s) => s.siteKey === 'alpha').oeeTrend.length > 0, 'HQ has OEE history');
+});
+
+test('sites: detail endpoint returns alerts and machines; unknown site is 404', async () => {
+  const ok = await api('GET', '/api/sites/alpha');
+  assert.equal(ok.status, 200);
+  assert.ok(Array.isArray(ok.json.activeAlerts));
+  assert.ok(Array.isArray(ok.json.machines));
+  assert.equal((await api('GET', '/api/sites/nope')).status, 404);
+});

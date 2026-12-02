@@ -140,6 +140,22 @@ window.APP_CONFIG = {
     { id: 'plain', label: 'Plain' },
   ],
 
+  // Country (regional) page.
+  region: {
+    pollIntervalMs: 10000, // how often live data refreshes while the page is open
+    oeeTarget: 85, // dashed target line on the OEE chart; OEE colours use it too
+    oeeWarnBelow: 75, // OEE under this is shown red
+  },
+
+  // Text for the (i) buttons on KPI tiles. `better` = which direction is good.
+  // Edit freely — e.g. confirm what TSR means for your business.
+  kpiDefinitions: {
+    oee: { label: 'OEE', title: 'Overall Equipment Effectiveness', text: 'Availability × Performance × Quality. Share of planned time that is truly productive.', better: 'higher' },
+    production: { label: 'Production', title: 'Production', text: 'Output produced to date this year, in million tonnes (Mt).', better: 'higher' },
+    sec: { label: 'SEC', title: 'Specific Energy Consumption', text: 'Energy used per tonne produced.', better: 'lower' },
+    tsr: { label: 'TSR', title: 'Thermal Substitution Rate', text: 'Share of conventional fuel replaced by alternative fuels. (Please confirm this definition.)', better: 'higher' },
+  },
+
   // Factory showroom 3D scene (three.js). Hex colours.
   scene3d: {
     light: { background: '#F3F5F9', gridMajor: '#C7CFDA', gridMinor: '#E2E7EE', floor: '#E9EDF3', groundLight: '#C7CFDA' },
