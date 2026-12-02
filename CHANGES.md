@@ -2,6 +2,30 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 5: better backgrounds, hover pause, Tour hidden
+
+### New "Milky Way" background (default in dark mode)
+* A real photo-quality panorama of our galaxy (made from ESA's Gaia satellite data), tilted behind the globe over the starfield.
+* Licence CC BY-SA 4.0 → a small credit shows bottom-right while it's active. Details: `frontend/public/assets/globe/CREDITS.md`.
+
+### Every background upgraded
+* **Starfield:** real stars plus soft coloured nebula glow and a vignette.
+* **Deep space:** real stars over a deep blue/violet gradient with distant glows.
+* **Aurora:** real stars with slowly moving green/violet light curtains.
+* **Blueprint:** engineering grid with glow and a slow scanning line.
+* **Circuit:** proper circuit-board traces (calmer, less busy).
+* **Daylight:** soft sky light from the top with a faint dot grid.
+* See them all: globe → **Background** (top-right).
+
+### Globe pauses when you point at a site
+* Hover a country pin or plant marker → the globe **stops**.
+* Stay on it for more than **6 s** → it starts spinning again anyway.
+* Move away → it resumes after **1.5 s**.
+* Change the timings in `globe.hoverPause` in `config/app-config.js`.
+
+### Tour button hidden
+* Turned off with `globe.tour.enabled: false`. Set it to `true` to bring it back.
+
 ## Round 4: new country page
 
 Open it: click a country pin on the globe (or a plant marker).

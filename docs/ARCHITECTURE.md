@@ -157,6 +157,7 @@ Nothing is loaded from the internet:
 | Chart.js 4.6.2 | `vendor/chart.js/` | npm, MIT |
 | Inter, Space Grotesk, JetBrains Mono | `vendor/fonts/` | npm `@fontsource/*`, OFL-1.1 |
 | Globe textures + starfield | `assets/globe/` | npm `three-globe@2.45.7` examples (NASA imagery), MIT |
+| Milky Way panorama | `assets/globe/milky-way.jpg` | Gaia EDR3 render by Kevinmloch, via npm `astraeus-data`, **CC BY-SA 4.0** (credit shown on screen; see `assets/globe/CREDITS.md`) |
 | Country outlines | `assets/maps/` | Generated from Natural Earth via `tools/generate-country-maps.mjs`, public domain |
 
 Licence texts are in `frontend/public/vendor/licenses/`.

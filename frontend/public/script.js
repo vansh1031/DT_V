@@ -3192,6 +3192,8 @@ function buildGlobePin(country) {
   dot.className = 'globe-pin__dot';
   pin.append(label, dot);
   pin.addEventListener('click', (e) => { e.stopPropagation(); openRegionView(country.key); });
+  pin.addEventListener('mouseenter', onSiteHoverStart);
+  pin.addEventListener('mouseleave', onSiteHoverEnd);
   return pin;
 }
 
@@ -3231,6 +3233,8 @@ function applyGlobeBackground() {
   const active = window.AppTheme ? window.AppTheme.getBackground() : 'daylight';
   [...stage.classList].filter((c) => c.startsWith('globe-bg--')).forEach((c) => stage.classList.remove(c));
   stage.classList.add('globe-bg--' + active);
+  const credit = document.getElementById('globeCredit');
+  if (credit) credit.hidden = active !== 'milky-way';
   document.querySelectorAll('#globeBgPickerMenu .globe-bg-option').forEach((opt) => {
     const on = opt.dataset.bg === active;
     opt.classList.toggle('active', on);
@@ -3312,6 +3316,49 @@ function openPlantFromGlobe(plant) {
   const country = countryOfPlant(plant.key);
   if (!country) return;
   openRegionView(country.key, plant.key);
+}
+
+// ---- Hover pause: pointing at a site stops the spin for a while -----------
+// Hovering a country pin or plant marker pauses auto-rotation so it can be
+// read. If the pointer stays on it longer than `resumeAfterMs`, the globe
+// starts spinning again anyway; after the pointer leaves, it resumes after
+// `resumeDelayMs`. Settings: globe.hoverPause in config/app-config.js.
+let hoverLongTimer = null;
+let hoverResumeTimer = null;
+
+function hoverPauseSettings() {
+  return Object.assign({ enabled: true, resumeAfterMs: 6000, resumeDelayMs: 1500 }, globeSettings().hoverPause || {});
+}
+
+function setGlobeSpin(on) {
+  if (!myGlobe || globeTourTimer !== null) return; // the tour controls the camera itself
+  const controls = myGlobe.controls();
+  controls.autoRotate = on && globeSettings().autoRotate !== false;
+  if (!on && controls.enableDamping) {
+    // Damping keeps the globe gliding after the spin stops; switch it off for
+    // a moment so it halts immediately, then restore it for smooth dragging.
+    controls.enableDamping = false;
+    setTimeout(() => { controls.enableDamping = true; }, 150);
+  }
+}
+
+function onSiteHoverStart() {
+  const cfg = hoverPauseSettings();
+  if (!cfg.enabled || !myGlobe) return;
+  clearTimeout(hoverResumeTimer);
+  clearTimeout(hoverLongTimer);
+  setGlobeSpin(false);
+  hoverLongTimer = setTimeout(() => setGlobeSpin(true), Math.max(0, Number(cfg.resumeAfterMs) || 0));
+}
+
+function onSiteHoverEnd() {
+  const cfg = hoverPauseSettings();
+  if (!cfg.enabled || !myGlobe) return;
+  clearTimeout(hoverResumeTimer);
+  hoverResumeTimer = setTimeout(() => {
+    clearTimeout(hoverLongTimer);
+    setGlobeSpin(true);
+  }, Math.max(0, Number(cfg.resumeDelayMs) || 0));
 }
 
 // ---- Guided tour ("control-room mode"): fly between countries ------------
@@ -3409,6 +3456,7 @@ function init3DGlobe() {
     .pointResolution(16)
     .pointLabel(plantTooltip)
     .onPointClick(openPlantFromGlobe)
+    .onPointHover((plant) => (plant ? onSiteHoverStart() : onSiteHoverEnd()))
     .onGlobeReady(() => window.dispatchEvent(new Event('app:globe-ready')));
 
   myGlobe.pointOfView({ lat: 20, lng: 78, altitude: 2.5 });

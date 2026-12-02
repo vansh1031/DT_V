@@ -101,12 +101,18 @@ window.APP_CONFIG = {
   globe: {
     autoRotate: true,
     autoRotateSpeed: 0.5,
+    // Hovering a country pin or plant marker pauses the spin so it can be read.
+    hoverPause: {
+      enabled: true,
+      resumeAfterMs: 6000, // still hovering after this long → spin resumes anyway
+      resumeDelayMs: 1500, // after the pointer leaves, wait this long before spinning again
+    },
     showArcs: true, // animated "data link" arcs from the HQ to every country hub
     showRings: true, // pulsing rings on every country hub
     hqCountry: 'india', // arcs start here (key from countryConfig in script.js)
     showPlants: true, // status-coloured marker for every plant (hover = KPIs, click = open)
     tour: {
-      enabled: true, // show the "Tour" button (control-room mode)
+      enabled: false, // show the "Tour" button (control-room mode) — off for now
       intervalMs: 6000, // time spent on each country
       autoStart: false, // start touring as soon as the globe opens
     },
@@ -124,13 +130,14 @@ window.APP_CONFIG = {
       atmosphere: '#3A8DFF',
       arcColor: ['rgba(61, 155, 233, 0.95)', 'rgba(45, 212, 191, 0.95)'],
       ringColor: '61, 155, 233',
-      background: 'starfield',
+      background: 'milky-way',
     },
   },
 
   // Backgrounds offered by the picker on the globe page. Remove an entry to
   // hide it. Styles live in globe.css under `.globe-bg--<id>`.
   backgrounds: [
+    { id: 'milky-way', label: 'Milky Way' },
     { id: 'starfield', label: 'Starfield' },
     { id: 'deep-space', label: 'Deep space' },
     { id: 'aurora', label: 'Aurora' },

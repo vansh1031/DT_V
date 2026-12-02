@@ -30,7 +30,8 @@ Two places, two audiences:
 | `globe.showArcs` / `showRings` | `true` | Data-link arcs / pulsing rings |
 | `globe.hqCountry` | `'india'` | Where arcs start |
 | `globe.showPlants` | `true` | Status-coloured plant markers (hover = KPIs, click = open) |
-| `globe.tour.enabled` / `intervalMs` / `autoStart` | `true` / `6000` / `false` | Tour button; time per country; start automatically |
+| `globe.hoverPause.enabled` / `resumeAfterMs` / `resumeDelayMs` | `true` / `6000` / `1500` | Hovering a site pauses the spin; long hover or leaving resumes it |
+| `globe.tour.enabled` / `intervalMs` / `autoStart` | `false` / `6000` / `false` | Tour button; time per country; start automatically |
 | `globe.light.*` / `globe.dark.*` | `texture`, `bumpMap`, `atmosphere`, `arcColor`, `ringColor`, `background` | Per-theme globe look |
 | `region.pollIntervalMs` | `10000` | How often the country page refreshes live data |
 | `region.oeeTarget` / `oeeWarnBelow` | `85` / `75` | OEE target line; OEE colours (green ≥ target, red < warn) |
