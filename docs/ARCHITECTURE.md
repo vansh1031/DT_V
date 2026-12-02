@@ -43,7 +43,7 @@ flowchart LR
 |---|---|---|---|
 | 1 | **Global view** | 3D globe, country pins, plant markers, data-link arcs, Tour, background picker | `script.js` → `init3DGlobe()` |
 | 1.5 | **Regional view** | Searchable plant list, interactive map (real positions, layers, zoom), plant snapshot (live/ref KPIs, alerts, assets), compare, KPI strip | `js/region-view.js` (`RegionView.open()`) |
-| 2 | **Plant showroom** | Drag-and-drop 3D factory, live sensor colours, side dashboard | the main IIFE at the top of `script.js` |
+| 2 | **Plant showroom** | Each plant's own drag-and-drop 3D factory, live sensor colours, side dashboard | the main IIFE in `script.js` (`loadSceneForPlant()`) |
 | — | Dashboard tabs | Assets, Sensors, Alerts, Analytics, Reports, Users, Roles, Data Sources (left nav rail) | `script.js` (dashboard section) |
 
 Switching levels is done by `switchHierarchyLevel('map' | 'region' | 'plant')`.
@@ -105,6 +105,10 @@ tools/             One-off helper scripts (not used at runtime)
   alerts and OEE (+7-day trend from `plant_oee_daily`, written every minute).
   Sites without machines return `live: false`; the UI then shows reference
   figures labelled REF.
+* **Per-plant scenes**: `GET /api/state?site=<key>` returns one plant's machines and
+  links; `POST /api/nodes` takes `site`; `DELETE /api/state?site=<key>` clears one
+  plant. The frontend swaps scenes with `loadSceneForPlant()` (local unload only,
+  nothing is deleted) when you enter another plant.
 * **Health**: `GET /api/health` (status, version, uptime, DB check).
 * **Tests**: `npm test` starts the server on a free port with a temporary
   database (`DB_PATH`) and runs `backend/test/*.test.js` with `node:test`.

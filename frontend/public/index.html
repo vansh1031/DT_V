@@ -6,14 +6,14 @@
 <title>YASH TwinOps — Digital Twin Platform</title>
 <!-- Everything below is served locally so the app works without internet. -->
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=68">
-<link rel="stylesheet" href="globe.css?v=68">
-<link rel="stylesheet" href="splash.css?v=68">
-<link rel="stylesheet" href="region.css?v=68">
+<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="globe.css?v=69">
+<link rel="stylesheet" href="splash.css?v=69">
+<link rel="stylesheet" href="region.css?v=69">
 <!-- UI config first, then the theme runtime (applies theme before first paint). -->
-<script src="config/app-config.js?v=68"></script>
-<script src="js/theme.js?v=68"></script>
-<script src="js/splash.js?v=68"></script>
+<script src="config/app-config.js?v=69"></script>
+<script src="js/theme.js?v=69"></script>
+<script src="js/splash.js?v=69"></script>
 </head>
 <body>
 
@@ -65,52 +65,8 @@
         </button>
         <div class="plant-menu">
           <div class="menu-label">Global Facilities &amp; Plants</div>
-          <ul class="tree" id="plantHierarchyTree">
-            <li>
-              <div class="tree-row" id="treeRowAll" data-plant="all">
-                <span class="node-dot" style="background:#1E82D0;"></span>
-                <span class="node-name">🌐 All Facilities (Global 3D Globe)</span>
-                <span class="node-count">3 Sites</span>
-                <button class="tree-enter-btn" data-plant-enter="all" type="button" title="View Global 3D Globe">3D Globe</button>
-              </div>
-            </li>
-            <li>
-              <div class="tree-row active" id="treeRowAlpha" data-plant="alpha">
-                <span class="node-dot"></span>
-                <span class="node-name">🇮🇳 Alpha IoT Hub</span>
-                <span class="node-count" id="treeTotalCount">14 Online</span>
-                <button class="tree-enter-btn" data-plant-enter="alpha" type="button" title="Enter 3D Plant Showroom">Enter 3D &rarr;</button>
-              </div>
-              <ul>
-                <li><div class="tree-row sub-row" data-plant="alpha"><span class="node-dot bay"></span><span class="node-name">Sensor Array 1</span><span class="node-count">8</span></div></li>
-                <li><div class="tree-row sub-row" data-plant="alpha"><span class="node-dot bay"></span><span class="node-name">Gateway Node A</span><span class="node-count">6</span></div></li>
-              </ul>
-            </li>
-            <li>
-              <div class="tree-row" id="treeRowOmega" data-plant="omega">
-                <span class="node-dot"></span>
-                <span class="node-name">🇩🇪 Omega Automated Facility</span>
-                <span class="node-count">18 Online</span>
-                <button class="tree-enter-btn" data-plant-enter="omega" type="button" title="Enter 3D Plant Showroom">Enter 3D &rarr;</button>
-              </div>
-              <ul>
-                <li><div class="tree-row sub-row" data-plant="omega"><span class="node-dot bay"></span><span class="node-name">Edge Processing Cell</span><span class="node-count">10</span></div></li>
-                <li><div class="tree-row sub-row" data-plant="omega"><span class="node-dot bay"></span><span class="node-name">Telemetry Line</span><span class="node-count">8</span></div></li>
-              </ul>
-            </li>
-            <li>
-              <div class="tree-row" id="treeRowSigma" data-plant="sigma">
-                <span class="node-dot"></span>
-                <span class="node-name">🇺🇸 Sigma Robotics Hub</span>
-                <span class="node-count">12 Online</span>
-                <button class="tree-enter-btn" data-plant-enter="sigma" type="button" title="Enter 3D Plant Showroom">Enter 3D &rarr;</button>
-              </div>
-              <ul>
-                <li><div class="tree-row sub-row" data-plant="sigma"><span class="node-dot bay"></span><span class="node-name">Data Lake Server</span><span class="node-count">7</span></div></li>
-                <li><div class="tree-row sub-row" data-plant="sigma"><span class="node-dot bay"></span><span class="node-name">Analytics Node</span><span class="node-count">5</span></div></li>
-              </ul>
-            </li>
-          </ul>
+          <!-- Built from the plant list by renderPlantMenu() in script.js (live machine counts). -->
+          <ul class="tree" id="plantHierarchyTree"></ul>
         </div>
       </div>
 
@@ -524,8 +480,8 @@
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/three/DRACOLoader.js"></script>
 <script src="vendor/three/GLTFLoader.js"></script>
-<script src="assets/maps/projections.js?v=68"></script>
-<script src="js/region-view.js?v=68"></script>
-<script src="script.js?v=68"></script>
+<script src="assets/maps/projections.js?v=69"></script>
+<script src="js/region-view.js?v=69"></script>
+<script src="script.js?v=69"></script>
 </body>
 </html>

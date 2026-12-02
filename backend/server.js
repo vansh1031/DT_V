@@ -242,22 +242,35 @@ const stmts = {
 };
 
 // Full scene state — used on page load to rebuild the 3D view.
+// Full scene, or one plant's scene with ?site=<key> (alpha…sigma).
 app.get('/api/state', (req, res) => {
+  const nodes = stmts.allNodes.all();
+  const relationships = stmts.allRels.all();
+  if (!req.query.site) return res.json({ nodes, relationships });
+  const ids = sitesRoutes.siteNodeIds(String(req.query.site));
+  if (!ids) return res.status(404).json({ error: 'Unknown site' });
   res.json({
-    nodes: stmts.allNodes.all(),
-    relationships: stmts.allRels.all(),
+    nodes: nodes.filter((n) => ids.has(n.id)),
+    relationships: relationships.filter((r) => ids.has(r.fromId) && ids.has(r.toId)),
   });
 });
 
 // Place a new model. Any signed-in user may do this.
 app.post('/api/nodes', auth.requireAuth, (req, res) => {
-  const { type, name, x, z, scale, rY } = req.body || {};
+  const { type, name, x, z, scale, rY, site } = req.body || {};
   if (!type || !name || typeof x !== 'number' || typeof z !== 'number') {
     return res.status(400).json({ error: 'type, name, x, z are required' });
+  }
+  // Optional site key: the machine belongs to that plant (default: HQ).
+  let plantId = null;
+  if (site != null) {
+    plantId = sitesRoutes.sitePlantId(String(site));
+    if (plantId == null) return res.status(400).json({ error: 'Unknown site' });
   }
   const s = typeof scale === 'number' && scale > 0 ? scale : 1;
   const rot = typeof rY === 'number' ? rY : 0;
   const info = stmts.insertNode.run({ type, name, x, z, scale: s, rY: rot });
+  if (plantId != null) db.prepare('UPDATE nodes SET plant_id = ? WHERE id = ?').run(plantId, info.lastInsertRowid);
   const node = stmts.getNode.get(info.lastInsertRowid);
   // Auto-map sensors if parts-capable
   try {
@@ -346,7 +359,16 @@ app.delete('/api/relationships/:id', auth.requireAuth, (req, res) => {
 });
 
 // Wipe the whole scene. Admin only — destructive and shared by everyone.
+// Clears everything, or only one plant's machines with ?site=<key>.
 app.delete('/api/state', auth.requireAdmin, (req, res) => {
+  if (req.query.site) {
+    const ids = sitesRoutes.siteNodeIds(String(req.query.site));
+    if (!ids) return res.status(404).json({ error: 'Unknown site' });
+    const del = db.prepare('DELETE FROM nodes WHERE id = ?'); // relationships cascade
+    db.exec('BEGIN');
+    try { ids.forEach((id) => del.run(id)); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+    return res.status(204).end();
+  }
   stmts.clearRels.run();
   stmts.clearNodes.run();
   res.status(204).end();

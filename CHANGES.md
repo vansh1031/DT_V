@@ -2,6 +2,18 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 7: every plant has its own 3D factory
+
+* **What:** Each plant now opens its **own** 3D scene. Before, all six plants opened the same showroom.
+* Machines you place are saved to the plant you're in. Moving, linking and deleting work per plant too.
+* **Clear scene** (admin) now clears only the open plant, never the others.
+* Your existing machines stay in **Alpha IoT Hub (Indore)**; the other plants start empty.
+* As soon as a plant has machines, its card on the country page switches from **REF** to **LIVE** (real alerts, assets and OEE).
+* **Plant menu** (header button with the plant name) now lists **all 6 plants by country** with real machine counts.
+  It used to show only 3 plants with made-up numbers. **Enter 3D** opens that plant; clicking the row opens its country page.
+* **See it:** header plant menu → pick a plant → **Enter 3D**. Drag a model in, then check the country page.
+* API: `GET /api/state?site=<key>`, `POST /api/nodes` with `site`, `DELETE /api/state?site=<key>`. 11 automated tests.
+
 ## Round 6: country page fixes
 
 * **Colour-by buttons** (Status / OEE / Energy / Alerts): the blue highlight now moves to the button you click (it used to stay on Status).

@@ -14,7 +14,8 @@
 * ⏭ Full-screen kiosk toggle and per-plant tour stops.
 * ✅ Interactive country page: real plant positions, layers, zoom, live snapshot, compare.
 * ⏭ Hand-made country maps with official borders (see note in CHANGES.md).
-* ⏭ One 3D scene per plant (today every plant opens the same showroom).
+* ✅ One 3D scene per plant; plant menu lists all plants with live counts.
+* ⏭ Make the showroom's dashboard tabs (KPIs, charts) per plant too (today they cover all machines).
 
 ## Reliability & offline
 * ✅ Every library, font, texture and map is served locally.

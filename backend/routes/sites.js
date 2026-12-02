@@ -145,4 +145,17 @@ router.get('/sites/:key', (req, res) => {
   res.json({ ...summarise(site, nodesBySite.get(site.siteKey), alerts), activeAlerts: alerts.slice(0, 50) });
 });
 
-module.exports = { router, tickSiteOee };
+/** Plant row id of a site (null if the key is unknown). */
+function sitePlantId(siteKey) {
+  const site = q.sites.all().find((s) => s.siteKey === siteKey);
+  return site ? site.id : null;
+}
+
+/** Ids of the machines that belong to a site (null if the key is unknown). */
+function siteNodeIds(siteKey) {
+  const { nodesBySite } = collect();
+  if (!nodesBySite.has(siteKey)) return null;
+  return new Set(nodesBySite.get(siteKey).map((n) => n.id));
+}
+
+module.exports = { router, tickSiteOee, sitePlantId, siteNodeIds };

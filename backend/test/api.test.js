@@ -168,3 +168,23 @@ test('sites: detail endpoint returns alerts and machines; unknown site is 404', 
   assert.ok(Array.isArray(ok.json.machines));
   assert.equal((await api('GET', '/api/sites/nope')).status, 404);
 });
+
+test('per-plant scenes: a machine placed in Pune belongs only to Pune', async () => {
+  const login = await api('POST', '/api/auth/login', { body: { username: 'admin', password: ADMIN_PASSWORD } });
+  const token = login.json.token;
+  const created = await api('POST', '/api/nodes', { token, body: { type: 'cnc', name: 'Pune CNC-01', x: 1, z: 2, site: 'beta' } });
+  assert.equal(created.status, 201);
+  const beta = await api('GET', '/api/state?site=beta');
+  assert.ok(beta.json.nodes.some((n) => n.id === created.json.id), 'visible in Pune');
+  const alpha = await api('GET', '/api/state?site=alpha');
+  assert.ok(!alpha.json.nodes.some((n) => n.id === created.json.id), 'not visible at HQ');
+  const live = await api('GET', '/api/sites/live');
+  assert.equal(live.json.find((s) => s.siteKey === 'beta').live, true, 'Pune now has a live feed');
+  assert.equal((await api('POST', '/api/nodes', { token, body: { type: 'cnc', name: 'X', x: 0, z: 0, site: 'nope' } })).status, 400);
+  assert.equal((await api('GET', '/api/state?site=nope')).status, 404);
+
+  const alphaBefore = alpha.json.nodes.length;
+  assert.equal((await api('DELETE', '/api/state?site=beta', { token })).status, 204);
+  assert.equal((await api('GET', '/api/state?site=beta')).json.nodes.length, 0, 'Pune cleared');
+  assert.equal((await api('GET', '/api/state?site=alpha')).json.nodes.length, alphaBefore, 'HQ untouched');
+});

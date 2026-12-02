@@ -86,15 +86,19 @@ let camTheta, camPhi, camDist;
     localStorage.removeItem('echo_token');
   }
 
+  // Each plant has its own scene: these calls are scoped to the open plant
+  // (currentActivePlant, e.g. 'alpha'). See GET/DELETE /api/state?site=.
+  function siteQuery(){ return '?site=' + encodeURIComponent(currentActivePlant || 'alpha'); }
+
   async function apiGetState(){
-    const res = await fetch(API_BASE + '/state');
+    const res = await fetch(API_BASE + '/state' + siteQuery());
     if(!res.ok) throw new Error('Failed to load scene state (' + res.status + ')');
     return res.json();
   }
   async function apiCreateNode(type, name, x, z){
     const res = await fetch(API_BASE + '/nodes', {
       method:'POST', headers: authHeaders({'Content-Type':'application/json'}),
-      body: JSON.stringify({type, name, x, z})
+      body: JSON.stringify({type, name, x, z, site: currentActivePlant || 'alpha'})
     });
     if(res.status === 401){ requireSignIn(); throw new Error('Sign in required'); }
     if(!res.ok) throw new Error('Failed to save model (' + res.status + ')');
@@ -142,7 +146,7 @@ let camTheta, camPhi, camDist;
     catch(e){ console.warn('Failed to delete relationship', e); }
   }
   async function apiClearState(){
-    try{ await fetch(API_BASE + '/state', {method:'DELETE', headers: authHeaders()}); }
+    try{ await fetch(API_BASE + '/state' + siteQuery(), {method:'DELETE', headers: authHeaders()}); }
     catch(e){ console.warn('Failed to clear scene', e); }
   }
 
@@ -613,6 +617,9 @@ let camTheta, camPhi, camDist;
   // Nodes (placed factory models)
   // ============================================================
   const nodes = []; // {id, type, name, wrapper (THREE.Group), labelEl}
+  let sceneSite = null;      // plant whose machines are currently in the 3D scene
+  let sceneLoadToken = 0;    // ignores a slow load if the user switched plant meanwhile
+  let assetsReady = null;    // Promise: resolves once the factory models are loaded
   const relationships = []; // {id, fromId, toId, label, line, labelEl}
   let selected = null;
   let selectedPartKey = null; // set only when `selected` is a CNC node and a specific mesh/part was clicked
@@ -627,8 +634,11 @@ let camTheta, camPhi, camDist;
   function refreshStats(){
     statSelected.textContent = selected ? selected.name : 'Select an asset';
     emptyState.classList.toggle('hidden', nodes.length > 0);
-    const treeTotalCount = document.getElementById('treeTotalCount');
-    if (treeTotalCount) treeTotalCount.textContent = nodes.length;
+    try {
+      // currentActivePlant is declared further down; skip during start-up.
+      const treeCount = document.getElementById('treeCount-' + currentActivePlant);
+      if (treeCount && sceneSite === currentActivePlant) treeCount.textContent = nodes.length + (nodes.length === 1 ? ' machine' : ' machines');
+    } catch (e) { /* not ready yet */ }
   }
 
   function renderRelList(){
@@ -886,7 +896,8 @@ let camTheta, camPhi, camDist;
 
   clearBtn.addEventListener('click', ()=>{
     if(!isAdmin()){ requireSignIn(); alert('Clearing the shared scene requires an admin account.'); return; }
-    if(!confirm('Clear the whole scene for everyone?')) return;
+    const plantName = (plantConfig[currentActivePlant] || {}).name || 'this plant';
+    if(!confirm('Remove every machine from ' + plantName + '? Other plants are not affected.')) return;
     [...relationships].forEach(removeRelationship);
     [...nodes].forEach(removeNode);
     apiClearState();
@@ -1124,9 +1135,47 @@ let camTheta, camPhi, camDist;
   tick();
 
 
+  // ---- Per-plant scenes ---------------------------------------------------
+
+  /** Removes every machine and link from the 3D view only (nothing is deleted on the server). */
+  function unloadScene(){
+    relationships.splice(0).forEach(rel=>{
+      scene.remove(rel.line);
+      rel.line.geometry.dispose();
+      rel.line.material.dispose();
+      rel.labelEl.remove();
+    });
+    nodes.splice(0).forEach(node=>{
+      scene.remove(node.wrapper);
+      node.labelEl.remove();
+    });
+    Object.keys(counters).forEach(k=>{ delete counters[k]; });
+    selected = null; selectedPartKey = null; selectedPartSensor = null;
+    if(connectFrom) setConnectFrom(null);
+    document.getElementById('nodeToolbar').classList.add('hidden');
+    refreshStats();
+    renderRelList();
+    showDetailsFor(null);
+    refreshAssetDetailPanel(null);
+  }
+
+  /** Shows the given plant's machines in the 3D scene (no-op if already shown). */
+  async function loadSceneForPlant(plantKey){
+    if(sceneSite === plantKey) return;
+    sceneSite = plantKey;
+    unloadScene();
+    if(assetsReady) await assetsReady.catch(()=>{}); // don't load before the models exist
+    await hydrateFromServer();
+  }
+  window.loadSceneForPlant = loadSceneForPlant;
+
   async function hydrateFromServer(){
+    const token = ++sceneLoadToken;
+    sceneSite = currentActivePlant || 'alpha';
     try{
-      const state = await apiGetState(); // {nodes, relationships}
+      const state = await apiGetState(); // {nodes, relationships} for the open plant
+      if(token !== sceneLoadToken) return; // the user switched plant while this was loading
+      unloadScene(); // never stack a second copy on top of an earlier load
 
       // Keep the "-01/-02" naming sequence continuing correctly per asset type.
       state.nodes.forEach(n=>{
@@ -1142,13 +1191,20 @@ let camTheta, camPhi, camDist;
           console.warn('Skipping restored node — asset failed to load:', n.type, n.name);
           continue;
         }
+        if(token !== sceneLoadToken) return;
         const node = await spawnNode(n.type, n.x, n.z, {id: n.id, name: n.name, scale: n.scale, rY: n.rY});
+        if(token !== sceneLoadToken){
+          // A newer load started while this model was loading: drop it locally.
+          if(node){ scene.remove(node.wrapper); node.labelEl.remove(); const i = nodes.indexOf(node); if(i>=0) nodes.splice(i,1); }
+          return;
+        }
         if(node) restoreSensorTint(node);
       }
 
       for(const r of state.relationships){
         const from = nodes.find(n=>n.id===r.fromId);
         const to = nodes.find(n=>n.id===r.toId);
+        if(token !== sceneLoadToken) return;
         if(!from || !to){
           console.warn('Skipping restored relationship — node missing:', r);
           continue;
@@ -2433,7 +2489,9 @@ let camTheta, camPhi, camDist;
   refreshStats();
   renderRelList();
   onAuthChanged();
-  loadAllFactoryAssets().then(primePartsCapability).then(hydrateFromServer).then(pollLivePartReadings);
+  // Scene loads wait for the 3D models (see loadSceneForPlant).
+  assetsReady = loadAllFactoryAssets().then(primePartsCapability);
+  assetsReady.then(hydrateFromServer).then(pollLivePartReadings);
 
 // ---------- plant hierarchy dropdown (header) ----------
 // NOTE: these three trailing blocks are merged into the single top-level
@@ -3129,6 +3187,7 @@ function selectPlantAndEnter(plantKey) {
   });
 
   switchHierarchyLevel('plant');
+  loadSceneForPlant(currentActivePlant);
 }
 
 /**
@@ -3535,45 +3594,75 @@ if (plantBtn && plantSelect) {
   });
 }
 
-document.querySelectorAll('#plantHierarchyTree .tree-enter-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const key = btn.dataset.plantEnter;
-    if (key === 'all') {
-      switchHierarchyLevel('map');
-      const plantBtnLabel = document.getElementById('plantBtnLabel');
-      if (plantBtnLabel) plantBtnLabel.textContent = '🌐 All Facilities';
-    } else if (key && plantConfig[key]) {
-      selectPlantAndEnter(key);
-    }
-    if (plantSelect) plantSelect.classList.remove('open');
-  });
-});
+// ---- Header plant menu ----------------------------------------------------
+// Generated from countryConfig/plantConfig; machine counts come from
+// GET /api/sites/live each time the menu opens.
+function plantMenuEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
-document.querySelectorAll('#plantHierarchyTree .tree-row').forEach(row => {
-  row.addEventListener('click', (e) => {
+function renderPlantMenu(live) {
+  const tree = document.getElementById('plantHierarchyTree');
+  if (!tree) return;
+  const liveByKey = {};
+  (live || []).forEach((r) => { liveByKey[r.siteKey] = r; });
+  const total = Object.keys(plantConfig).length;
+  let html = `<li><div class="tree-row${currentHierarchyLevel === 'map' ? ' active' : ''}" data-plant="all">
+      <span class="node-dot" style="background:#1E82D0;"></span>
+      <span class="node-name">🌐 All Facilities (Global 3D Globe)</span>
+      <span class="node-count">${total} Sites</span>
+      <button class="tree-enter-btn" data-plant-enter="all" type="button" title="View Global 3D Globe">3D Globe</button></div></li>`;
+  Object.values(countryConfig).forEach((c) => {
+    html += `<li class="tree-country"><div class="tree-row tree-row--country" data-country="${plantMenuEsc(c.key)}">
+        <span class="node-name">${plantMenuEsc(c.flag + ' ' + c.name)}</span><span class="node-count">${c.plants.length} plant${c.plants.length === 1 ? '' : 's'}</span></div><ul>`;
+    c.plants.forEach((key) => {
+      const p = plantConfig[key];
+      if (!p) return;
+      const l = liveByKey[key];
+      const count = l && l.live ? `${l.assets.total} machine${l.assets.total === 1 ? '' : 's'}` : 'Empty';
+      const isActive = currentHierarchyLevel !== 'map' && key === currentActivePlant;
+      html += `<li><div class="tree-row sub-row${isActive ? ' active' : ''}" data-plant="${plantMenuEsc(key)}">
+          <span class="node-dot" style="background:${p.statusClass === 'ok' ? 'var(--emerald)' : 'var(--amber)'}"></span>
+          <span class="node-name">${plantMenuEsc(p.name)} <small style="color:var(--text-muted)">· ${plantMenuEsc(p.city)}</small></span>
+          <span class="node-count" id="treeCount-${plantMenuEsc(key)}">${count}</span>
+          <button class="tree-enter-btn" data-plant-enter="${plantMenuEsc(key)}" type="button" title="Enter 3D Plant Showroom">Enter 3D &rarr;</button></div></li>`;
+    });
+    html += '</ul></li>';
+  });
+  tree.innerHTML = html;
+}
+
+async function refreshPlantMenu() {
+  renderPlantMenu(null);
+  try { renderPlantMenu(await apiJson('/sites/live')); } catch (e) { /* counts stay generic */ }
+}
+refreshPlantMenu();
+if (plantBtn) plantBtn.addEventListener('click', refreshPlantMenu);
+
+// One handler for the whole menu (rows are re-rendered).
+const plantTree = document.getElementById('plantHierarchyTree');
+if (plantTree) {
+  plantTree.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-plant-enter], [data-plant], [data-country]');
+    if (!target) return;
     e.stopPropagation();
-    const key = row.dataset.plant;
-    if (key === 'all') {
+    const enterKey = target.dataset.plantEnter;
+    const rowKey = target.dataset.plant;
+    if (enterKey === 'all' || rowKey === 'all') {
       switchHierarchyLevel('map');
       const plantBtnLabel = document.getElementById('plantBtnLabel');
       if (plantBtnLabel) plantBtnLabel.textContent = '🌐 All Facilities';
-      document.querySelectorAll('#plantHierarchyTree .tree-row').forEach(r => r.classList.remove('active'));
-      row.classList.add('active');
-    } else if (key && plantConfig[key]) {
-      currentActivePlant = key;
-      const p = plantConfig[key];
-      const plantBtnLabel = document.getElementById('plantBtnLabel');
-      if (plantBtnLabel) plantBtnLabel.textContent = `${p.flag} ${p.name}`;
-      if (currentHierarchyLevel === 'map') {
-        focusPlantOnGlobe(key, true);
-      } else {
-        selectPlantAndEnter(key);
-      }
+    } else if (enterKey && plantConfig[enterKey]) {
+      selectPlantAndEnter(enterKey); // Enter 3D → that plant's own scene
+    } else if (rowKey && plantConfig[rowKey]) {
+      const country = countryOfPlant(rowKey); // row → its country page, plant selected
+      if (country) openRegionView(country.key, rowKey);
+    } else if (target.dataset.country) {
+      openRegionView(target.dataset.country);
     }
     if (plantSelect) plantSelect.classList.remove('open');
   });
-});
+}
 
 // URL Hash routing & history support
 window.addEventListener('hashchange', () => {
