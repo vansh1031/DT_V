@@ -35,7 +35,6 @@
     search: '',
     sort: 'oee',
     layer: 'status',
-    links: true,
     tab: 'overview',
     live: {}, // siteKey -> /api/sites/live row
     detail: null, // /api/sites/:key for the selected plant
@@ -164,7 +163,6 @@
         <section class="rgn-map" data-ref="map" aria-label="Map">
           <div class="rgn-map__stage" data-ref="stage">
             <div class="rgn-map__box" data-ref="box">
-              <svg class="rgn-map__links" data-ref="links" viewBox="0 0 100 100" aria-hidden="true"></svg>
               <div data-ref="pins"></div>
             </div>
           </div>
@@ -173,7 +171,6 @@
               <button type="button" data-layer="status">Status</button><button type="button" data-layer="oee">OEE</button>
               <button type="button" data-layer="energy">Energy</button><button type="button" data-layer="alerts">Alerts</button>
             </div>
-            <div class="rgn-seg"><button type="button" data-act="links" title="Show data links to HQ">⇢ Links</button></div>
           </div>
           <div class="rgn-map__tb rgn-map__tb--right">
             <div class="rgn-zoom">
@@ -204,13 +201,12 @@
     el.addEventListener('click', (e) => {
       const t = e.target.closest('[data-act],[data-layer],[data-filter],[data-plant],[data-tab],[data-ack]');
       if (!t || !el.contains(t)) return;
-      if (t.dataset.layer) { state.layer = t.dataset.layer; renderPins(); renderLegend(); return; }
+      if (t.dataset.layer) { state.layer = t.dataset.layer; renderLayerButtons(); renderPins(); renderLegend(); return; }
       if (t.dataset.filter) { state.filter = t.dataset.filter; renderChips(); renderList(); renderPins(); return; }
       if (t.dataset.tab) { state.tab = t.dataset.tab; renderPanel(); return; }
       if (t.dataset.ack) { acknowledge(t.dataset.ack, t); return; }
       if (t.dataset.plant && !t.dataset.act) { select(t.dataset.plant); return; }
       switch (t.dataset.act) {
-        case 'links': state.links = !state.links; renderLinks(); break;
         case 'zoom-in': zoomBy(1.4); break;
         case 'zoom-out': zoomBy(1 / 1.4); break;
         case 'zoom-reset': state.view = { k: 1, x: 0, y: 0 }; applyView(); break;
@@ -252,11 +248,19 @@
     renderChips();
     renderList();
     renderPins();
-    renderLinks();
     renderLegend();
     renderPanel();
     renderStrip();
-    ref('layers').querySelectorAll('[data-layer]').forEach((b) => b.classList.toggle('is-on', b.dataset.layer === state.layer));
+    renderLayerButtons();
+  }
+
+  /** Highlights the active "colour pins by" button. */
+  function renderLayerButtons() {
+    ref('layers').querySelectorAll('[data-layer]').forEach((b) => {
+      const on = b.dataset.layer === state.layer;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
   }
 
   function renderCountry() {
@@ -375,23 +379,6 @@
           <span class="rgn-pin__dot" style="width:${s.size}px;height:${s.size}px"></span>${s.badge}
           <span class="rgn-pin__label">${pinLabel(p)}</span>
         </div>`;
-    }).join('');
-  }
-
-  function renderLinks() {
-    const btn = root().querySelector('[data-act="links"]');
-    const plants = countryPlants();
-    const hq = plants.find((p) => p.isHq);
-    btn.disabled = !hq;
-    btn.title = hq ? 'Show data links to HQ' : 'HQ is in another country';
-    btn.classList.toggle('is-on', !!hq && state.links);
-    if (!hq || !state.links) { ref('links').innerHTML = ''; return; }
-    const a = project(hq.lat, hq.lng);
-    ref('links').innerHTML = plants.filter((p) => !p.isHq).map((p) => {
-      const b = project(p.lat, p.lng);
-      const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.25;
-      const my = (a.y + b.y) / 2 - (b.x - a.x) * 0.25;
-      return `<path d="M${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}"/>`;
     }).join('');
   }
 

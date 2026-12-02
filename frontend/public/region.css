@@ -109,12 +109,6 @@
   position: absolute; top: 50%; left: 50%; height: 92%; max-width: 92%; aspect-ratio: 1;
   transform: translate(-50%, -50%); background: center / contain no-repeat;
 }
-.rgn-map__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.rgn-map__links path {
-  fill: none; stroke: var(--cyan); stroke-width: 1.4px; stroke-dasharray: 6 5; opacity: 0.75;
-  vector-effect: non-scaling-stroke; animation: rgn-flow 1.6s linear infinite;
-}
-@keyframes rgn-flow { to { stroke-dashoffset: -22; } }
 /* The pin box is just the dot, so translate(-50%,-50%) puts the dot on the
    exact coordinate; the label hangs below it. Counter-scaled while zoomed. */
 .rgn-pin {
@@ -148,7 +142,7 @@
 }
 .rgn-pin.is-sel .rgn-pin__label { border-color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) {
-  .rgn-pin__ring, .rgn-map__links path { animation: none; }
+  .rgn-pin__ring { animation: none; }
 }
 .rgn-map__tb { position: absolute; top: 14px; display: flex; gap: 8px; z-index: 3; }
 .rgn-map__tb--left { left: 14px; }

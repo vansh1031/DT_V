@@ -2,6 +2,11 @@
 
 Start the app: `cd backend && npm install && npm start` → open http://localhost:3007
 
+## Round 6: country page fixes
+
+* **Colour-by buttons** (Status / OEE / Energy / Alerts): the blue highlight now moves to the button you click (it used to stay on Status).
+* **Links removed:** it only drew decorative dashed lines from HQ to each plant and showed no real data.
+
 ## Round 5: better backgrounds, hover pause, Tour hidden
 
 ### New "Milky Way" background (default in dark mode)
@@ -40,7 +45,6 @@ Open it: click a country pin on the globe (or a plant marker).
 * Plants sit at their **real locations** (computed from latitude/longitude).
 * **Hover** a pin → quick card. **Click** → select. **Double-click** → straight into 3D.
 * **Colour by** Status, OEE, Energy or Alerts (buttons top-left). Pin size = production (or power).
-* **Links**: animated data links from HQ to each plant (India only, where HQ is).
 * **Zoom**: mouse wheel or +/− buttons; drag to pan; ⤢ resets.
 
 ### Right: plant snapshot
